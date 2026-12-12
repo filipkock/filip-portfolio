@@ -16,12 +16,29 @@
  *     density: 'default' | 'low',
  *     buildIn: Boolean, variant: String (card flavor preset),
  *     interactive: Boolean (default true),
+ *     rows: Number | Function -> Number (optional: an exact lattice row
+ *           count instead of the one derived from the height; a page that
+ *           composes a sheet taller than the screen sizes it in rows),
+ *     cols: Number | Function -> Number (optional, the same for columns: a
+ *           page that composes its own lattice says how many it used),
+ *     cull: Boolean (the sheet is taller than the screen and scrolls with
+ *           the page: only the band in view is updated and repainted, the
+ *           rest keeps its last frame. The pointer, the mold and the field
+ *           scale follow the screen, not the whole sheet. The field drifts
+ *           gently while the page scrolls, see SCROLL_FLOW.),
  *     onTiles(rects): fired on build + resize ONLY; CSS px, container-relative,
  *                     rects include {id, kind, x, y, w, h},
  *     debug: Boolean, tune: {overrides}
  *   }
+ *   tile defs may set hover: true on a 'text' tile: setTileHover(id) then
+ *   reddens its frame, red running round it from where the pointer came in.
+ *   On a soft sheet (NAV_PANEL) a nav tile answers the same way, so a door
+ *   works like a card; elsewhere it turns over, a polarity wipe.
+ *   A nav tile may set padL / padR / padY (px) to place its words away from
+ *   its edges, e.g. a full-width band whose words line up with the content.
  *
  *   handle: { getTiles, setTileHover(id|null), setHover(bool), cellAt(x,y),
+ *             setTileMarks(id, marks), introTile(id),
  *             regenerate(seed?), setDrift(mult), setDebug(bool),
  *             setFieldView(bool), destroy, p }
  *
@@ -77,9 +94,30 @@
     // palette: cold, high contrast; textures do the shading
     PAPER: '#fafafa',
     INK: '#111111',
-    PANEL: '#ffffff',         // content panels lift slightly off the field
+    PANEL: '#fafafa',         // content panels: the field's own paper, unless a sheet asks for a soft grey
     ACCENT: '#d71921',        // keep in step with --accent in css/style.css
     STROKE_PX: 1,
+    // a soft sheet (every page: the CSS sets --line, see sheetTune) draws its
+    // lattice in LINE, a dark grey instead of the ink, and the frames of the
+    // cells that hold its words in FRAME, a step darker, so the content
+    // leads. Those cells are filled with a PANEL a step darker than the
+    // paper. NAV_PANEL: its nav tiles (the bands, the year spine, the doors)
+    // rest on that panel with ink words and, under the pointer, keep it and
+    // light their frame red like a card, instead of resting on ink and
+    // turning over. Null: the ink.
+    LINE: null,
+    FRAME: null,
+    NAV_PANEL: false,
+    // the textures inside the art's cells are drawn HATCH_MIX of the way
+    // from the ground to the line colour: the structure crisp, the shading
+    // soft (1: full strength)
+    HATCH_MIX: 1,
+    // a dark sheet is the negative: INK is the ground, LINE_DARK draws the
+    // lattice, FRAME_DARK the frames of the cells that hold words (a step
+    // brighter), and every cell, panel or ink, is filled with the ground
+    DARK: false,
+    LINE_DARK: '#b4b4b4',
+    FRAME_DARK: '#dcdcdc',
 
     // lattice
     CELL_TARGET_PX: 190,      // super-cell size the lattice aims for
@@ -119,6 +157,19 @@
     TILE_LABEL_PS_MIN: 2,
     TILE_LABEL_PS_MAX: 10,
 
+    // displays: on a scrolling sheet the pixel words and the dot-matrix
+    // numbers switch on the first time they are on screen, dot by dot. A
+    // case frame lights up round its edge from where the pointer came in.
+    LIGHT_ON_MS: 900,
+    LED_OFF: '#c9c9c9',       // an unlit dot on a panel (a small one)
+    LED_OFF_INK: '#2e2e2e',   // an unlit dot on an ink tile
+    FRAME_RUN_MS: 560,
+    // the first thing a visitor sees: the pitch's frame lights red round
+    // from its top-left corner, holds a moment, then settles back to ink
+    INTRO_RUN_MS: 950,
+    INTRO_HOLD_MS: 350,
+    INTRO_FADE_MS: 700,
+
     // motion smoothing
     STYLE_TWEEN_MS: 280,      // crossfade window for band changes
     H_SPLIT_ENTER: 0.012,
@@ -150,6 +201,15 @@
     MOBILE_MAX_DEPTH: 4,
     RESIZE_DEBOUNCE_MS: 200,
     PIXEL_DENSITY_CAP: 2,
+    CULL_MARGIN_FRAC: 0.25,   // culled sheet: work this much of a screen above and below the view
+    // a culled sheet's field drifts against the page while it scrolls, so
+    // scrolling plays the artwork, gently: at SCROLL_FLOW of the page's
+    // speed, never faster than SCROLL_FLOW_MAX_PX_S, easing in and out. A
+    // fast fling stays as calm as a slow read. (It was 0.3 with no limit:
+    // the whole sheet flickered while scrolling.)
+    SCROLL_FLOW: 0.06,
+    SCROLL_FLOW_MAX_PX_S: 20,
+    SCROLL_FLOW_TAU_MS: 500,
     DT_CLAMP_MS: 100,
     BUILD_IN_MS: 500,
 
@@ -248,6 +308,24 @@
     return out;
   }
 
+  // the page's own greys: a page whose CSS sets --line (css/style.css does,
+  // for every page) is a soft sheet, its lattice, frames and panels drawn in
+  // the CSS's colours, so the artwork and the HTML never disagree and every
+  // page reads like the start page. A page can still pass its own tune.
+  function sheetTune() {
+    var cs = null;
+    try { cs = window.getComputedStyle(document.body || document.documentElement); } catch (e) { /* no DOM */ }
+    if (!cs) return null;
+    var get = function (name) { return (cs.getPropertyValue(name) || '').trim(); };
+    var line = get('--line');
+    if (!line) return null;
+    var t = { LINE: line, NAV_PANEL: true, HATCH_MIX: 0.35 };
+    var panel = get('--panel'), frame = get('--frame');
+    if (panel) t.PANEL = panel;
+    if (frame) t.FRAME = frame;
+    return t;
+  }
+
   /* ------------------------------------------------------------------ *
    * 3. noise - own seeded value-noise fBm.                              *
    *    p5's noise table is a module-level singleton shared across ALL   *
@@ -299,15 +377,19 @@
    * ------------------------------------------------------------------ */
   function makeField(fbm, cfg) {
     var t = 0;
+    var flow = 0; // px the noise is shifted down the sheet (scroll flow)
     var k = 1 / cfg.featurePx;
     var span = 1 / (cfg.hi - cfg.lo);
     return {
       getT: function () { return t; },
       setT: function (v) { t = v; },
       advance: function (dtMs) { t += cfg.drift * dtMs / 1000; },
+      getFlow: function () { return flow; },
+      setFlow: function (v) { flow = v; },
       sample: function (x, y) {
-        var u = (x + cfg.shear * y) * k + cfg.ox;
-        var v = (y + cfg.shear * x) * k + cfg.oy;
+        var yf = y + flow;
+        var u = (x + cfg.shear * yf) * k + cfg.ox;
+        var v = (yf + cfg.shear * x) * k + cfg.oy;
         var n = (fbm(u, v, t) - cfg.lo) * span;
         n += cfg.bias * ((x + y) / cfg.wph - 0.5);
         return n < 0 ? 0 : n > 1 ? 1 : n;
@@ -335,9 +417,17 @@
     return {
       id: def.id,
       kind: def.kind === 'text' ? 'text' : def.kind === 'photo' ? 'photo' : 'nav',
-      panel: !!def.panel, // heavier frame + white fill: content, not chrome
+      panel: !!def.panel, // content, not chrome: filled with PANEL
+      // a text tile set in ink (the start page's pitch): its words are the
+      // page's, in paper; its displays light paper dots on dark ones
+      ink: def.kind === 'text' && !!def.ink,
+      hoverable: def.kind === 'text' && !!def.hover, // frame answers setTileHover
       // a wide tile would otherwise shout: cap its label to match the others
       labelMax: def.labelMax > 0 ? def.labelMax : 0,
+      // where its words sit, in px from its edges (null: the usual inset)
+      padL: def.padL >= 0 ? def.padL : null,
+      padR: def.padR >= 0 ? def.padR : null,
+      padY: def.padY >= 0 ? def.padY : null,
       lines: normLines(def.lines),
       rect: {
         x: Math.round(c0 * cw), y: Math.round(r0 * ch),
@@ -346,6 +436,9 @@
       span: { c0: c0, r0: r0, cs: cs, rs: rs },
       hovered: false,
       hoverT: 0,
+      hoverFrom: 0, // where on the frame a lit frame starts (perimeter px)
+      marks: null,  // dot-matrix displays inside a text tile (setTileMarks)
+      intro: null,  // { at } while its first-load frame runs (introTile)
       anim: null // set by setTileState: eases the cell from one span to another
     };
   }
@@ -577,10 +670,38 @@
     S.leafCount = 0;
     var f = S.field.sample;
     var roots = S.roots;
+    // a culled sheet works only the band in view. The pass that follows a
+    // build resolves every root, so the whole sheet has a finished frame to
+    // show before any of it scrolls into the band.
+    var band = S.cull && !S.initialPass ? S.view : null;
+    // Nobody watches the band's margins. A root off screen, or one the last
+    // pass did not work (it was out of the band, or the page jumped), settles
+    // at once, as on a build: art scrolls in already settled instead of
+    // reshuffling on screen to catch up with where the field has moved.
+    var scr = band && S.screen, pass = ++S.passNo;
     for (var i = 0; i < roots.length; i++) {
       var n = roots[i];
+      if (band && (n.y + n.h < band.y0 || n.y > band.y1)) continue;
+      var snap = !!scr && (n.pass !== pass - 1 || n.y + n.h <= scr.y0 || n.y >= scr.y1);
+      if (snap) S.initialPass = true;
       updateNode(n, S, f(n.x, n.y), f(n.x + n.w, n.y), f(n.x, n.y + n.h), f(n.x + n.w, n.y + n.h));
+      if (snap) S.initialPass = false;
+      n.pass = pass;
     }
+  }
+
+  // the leaf budget is a per-screen figure: a culled sheet scales it by how
+  // many screens the current pass covers, so every screen keeps the detail
+  // a one-screen page has
+  function setCaps(S, screens) {
+    var k = Math.max(1, screens || 1);
+    S.maxLeavesSoft = Math.round(S.leavesSoft0 * k);
+    S.maxLeavesHard = Math.round(S.leavesHard0 * k);
+  }
+
+  function moldMaxDistRect(o, r) {
+    var fx = Math.max(o.x - r.x0, r.x1 - o.x), fy = Math.max(o.y - r.y0, r.y1 - o.y);
+    return Math.max(60, Math.sqrt(fx * fx + fy * fy));
   }
 
   function adjustBudget(S) {
@@ -604,7 +725,9 @@
    * ------------------------------------------------------------------ */
 
   // 5x7 pixel face for tile labels: type built from the same squares as
-  // the artwork. Uppercase A-Z and '&' only; that is all the tiles need.
+  // the artwork. Uppercase A-Z, digits and the few marks the labels and the
+  // result numbers use. Glyphs are 7 rows; most are 5 wide, punctuation
+  // narrower, and every glyph is followed by one empty column.
   var PIXEL_FONT = {
     A: ['.XXX.', 'X...X', 'X...X', 'XXXXX', 'X...X', 'X...X', 'X...X'],
     B: ['XXXX.', 'X...X', 'X...X', 'XXXX.', 'X...X', 'X...X', 'XXXX.'],
@@ -643,13 +766,26 @@
     '7': ['XXXXX', '....X', '...X.', '..X..', '.X...', '.X...', '.X...'],
     '8': ['.XXX.', 'X...X', 'X...X', '.XXX.', 'X...X', 'X...X', '.XXX.'],
     '9': ['.XXX.', 'X...X', 'X...X', '.XXXX', '....X', '....X', '.XXX.'],
-    '-': ['.....', '.....', '.....', 'XXXXX', '.....', '.....', '.....']
+    '-': ['.....', '.....', '.....', 'XXXXX', '.....', '.....', '.....'],
+    '+': ['.....', '..X..', '..X..', 'XXXXX', '..X..', '..X..', '.....'],
+    '.': ['..', '..', '..', '..', '..', 'XX', 'XX'],
+    ',': ['..', '..', '..', '..', 'XX', '.X', 'X.'],
+    ':': ['..', 'XX', 'XX', '..', 'XX', 'XX', '..'],
+    '(': ['..X', '.X.', 'X..', 'X..', 'X..', '.X.', '..X'],
+    ')': ['X..', '.X.', '..X', '..X', '..X', '.X.', 'X..'],
+    // for the case pages' headings and results ("EXACTLY?", "66%")
+    '?': ['.XXX.', 'X...X', '....X', '...X.', '..X..', '.....', '..X..'],
+    '%': ['XX...', 'XX..X', '...X.', '..X..', '.X...', 'X..XX', '...XX']
   };
 
-  // columns a word occupies: glyphs are 5 + 1 gap, spaces advance 4
+  function glyphW(g) { return g ? g[0].length : 5; }
+
+  // columns a word occupies: each glyph's width + 1 gap, spaces advance 4
   function wordCols(text) {
     var c = 0;
-    for (var i = 0; i < text.length; i++) c += text[i] === ' ' ? 4 : 6;
+    for (var i = 0; i < text.length; i++) {
+      c += text[i] === ' ' ? 4 : glyphW(PIXEL_FONT[text[i]]) + 1;
+    }
     return c - 1;
   }
 
@@ -666,14 +802,15 @@
       if (ch === ' ') { cx += 4; continue; }
       var g = PIXEL_FONT[ch];
       if (!g) return null;
+      var gw = glyphW(g);
       for (var row = 0; row < 7; row++) {
-        for (var col = 0; col < 5; col++) {
+        for (var col = 0; col < gw; col++) {
           if (g[row].charCodeAt(col) === 88) { // 'X'
             d += 'M' + (cx + col) + ' ' + row + 'h1v1h-1z';
           }
         }
       }
-      cx += 6;
+      cx += gw + 1;
     }
     if (!d) return null;
     return '<svg class="px-word" viewBox="0 0 ' + Math.max(1, cx - 1) + ' 7"' +
@@ -682,8 +819,10 @@
   }
 
   // every 'on' pixel picks its color from which side of the wipe edge it
-  // sits on, so the label inverts in perfect sync with the tile fill
-  function drawPixelWord(p, S, text, x, y, ps, edgeX) {
+  // sits on, so the label inverts in perfect sync with the tile fill.
+  // light (optional): { t, x0, w } while the label is switching on; a pixel
+  // shows once t passes its own threshold (see dotLit)
+  function drawPixelWord(p, S, text, x, y, ps, edgeX, light) {
     p.noStroke();
     var cx = x;
     for (var i = 0; i < text.length; i++) {
@@ -691,17 +830,236 @@
       if (ch === ' ') { cx += 4 * ps; continue; }
       var g = PIXEL_FONT[ch];
       if (!g) { cx += 6 * ps; continue; }
+      var gw = glyphW(g);
       for (var row = 0; row < 7; row++) {
         var line = g[row];
-        for (var col = 0; col < 5; col++) {
+        for (var col = 0; col < gw; col++) {
           if (line.charCodeAt(col) !== 88) continue; // 'X'
-          var sx = cx + col * ps;
-          p.fill(sx + ps / 2 < edgeX ? S.col.ink : S.col.paper);
-          p.rect(sx, y + row * ps, ps, ps);
+          var sx = cx + col * ps, sy = y + row * ps;
+          if (light && !dotLit(light.t, (sx - light.x0) / light.w, sx, sy, S.seed)) continue;
+          p.fill(sx + ps / 2 < edgeX ? S.col.navOnWord : S.col.navRestWord);
+          p.rect(sx, sy, ps, ps);
         }
       }
-      cx += 6 * ps;
+      cx += (gw + 1) * ps;
     }
+  }
+
+  /* ---- displays ------------------------------------------------------- *
+   * A display switches on once, the first time all of it is on screen
+   * (whichever way the page got there: scrolling down, up, or a jump): its
+   * dots light in a rough sweep from the left, each at its own moment,
+   * like a dot-matrix panel waking up. Still pages, and pages that are not
+   * a scrolling sheet, show every display lit from the start.              */
+  function dotLit(t, fx, hx, hy, seed) {
+    return t >= 1 || t > 0.55 * fx + 0.45 * hash3(hx | 0, hy | 0, 11, seed);
+  }
+
+  // now: switch on whatever the screen says (a pointer on it, for one);
+  // ms: how long it takes (LIGHT_ON_MS when not given)
+  function litProgress(S, key, y0, y1, now, ms) {
+    if (!S.cull || S.isStill) return 1;
+    var at = S.litAt[key];
+    if (at === undefined) {
+      var sc = S.screen;
+      if (!sc || S.trans || S.buildProgress < 1) return 0;
+      // all of it on screen; something taller than the screen, its middle
+      var seen = (y0 >= sc.y0 && y1 <= sc.y1) ||
+        (y1 - y0 > sc.y1 - sc.y0 && (y0 + y1) / 2 > sc.y0 && (y0 + y1) / 2 < sc.y1);
+      if (!now && !seen) return 0;
+      at = S.litAt[key] = S.nowMs;
+    }
+    var t = (S.nowMs - at) / (ms || S.tune.LIGHT_ON_MS);
+    if (t >= 1) return 1;
+    S.anyTween = true;
+    return t < 0 ? 0 : t;
+  }
+
+  // a result number as a small dot-matrix display: the whole matrix is
+  // there, a dot of margin round the figure, unlit dots pale. Null when the
+  // text needs a glyph the face lacks (the page then keeps its own text).
+  // minCols / minRows make a bigger panel with the words in its middle.
+  function markGrid(text, minCols, minRows) {
+    return markLines([text], minCols, minRows);
+  }
+
+  // several lines as one display (the pitch's headline): each line centred,
+  // gap unlit rows between them, the block in the middle of the panel
+  function markLines(lines, minCols, minRows, gap) {
+    var widths = lines.map(wordCols);
+    var w = Math.max.apply(null, widths);
+    var g = gap >= 0 ? gap | 0 : 3;
+    var hText = lines.length * 7 + (lines.length - 1) * g;
+    var cols = Math.max(w + 2, minCols | 0), rows = Math.max(hText + 2, minRows | 0);
+    var on = new Uint8Array(cols * rows);
+    var cy = Math.floor((rows - hText) / 2);
+    for (var li = 0; li < lines.length; li++) {
+      var text = lines[li];
+      var cx = Math.floor((cols - widths[li]) / 2);
+      for (var i = 0; i < text.length; i++) {
+        var ch = text[i];
+        if (ch === ' ') { cx += 4; continue; }
+        var gl = PIXEL_FONT[ch];
+        if (!gl) return null;
+        var gw = glyphW(gl);
+        for (var r = 0; r < 7; r++) {
+          for (var c = 0; c < gw; c++) {
+            if (gl[r].charCodeAt(c) === 88) on[(r + cy) * cols + cx + c] = 1;
+          }
+        }
+        cx += gw + 1;
+      }
+      cy += 7 + g;
+    }
+    return { cols: cols, rows: rows, on: on };
+  }
+
+  function drawMarks(p, S, tile) {
+    var r = tile.rect, ctx = p.drawingContext;
+    // a panel can hold a thousand dots: they go straight to the canvas, not
+    // through p5 one by one. p5 remembers the fill it last set, so the
+    // canvas gets that fill back afterwards (see restoreKeepingStyle).
+    var keep = ctx.fillStyle;
+    // on an ink tile (every tile of a dark sheet) the lit dots are paper
+    // and the unlit ones a dark grey
+    var onInk = tile.ink || S.dark;
+    var offC = onInk ? S.tune.LED_OFF_INK : S.tune.LED_OFF;
+    var onC = onInk ? S.tune.PAPER : S.tune.INK;
+    for (var i = 0; i < tile.marks.length; i++) {
+      var m = tile.marks[i], g = m.grid;
+      // never wider than the cell: a narrow one gets smaller dots
+      var ps = Math.max(2, Math.min(m.ps, Math.floor((r.w - 2 * m.x) / g.cols)));
+      var d = ps >= 4 ? ps - 1 : ps; // a hairline between lit dots once they are big enough
+      // an unlit dot is a small square in the middle of its place: the
+      // display reads as a dot grid with the figure lit up on it
+      var u = Math.max(1, Math.round(ps * 0.3)), uo = Math.floor((d - u) / 2);
+      var x0 = r.x + m.x, y0 = r.y + m.y;
+      var lit = litProgress(S, tile.id + ':' + i, y0, y0 + g.rows * ps, tile.hovered, m.ms);
+      var row, col, k, x, y;
+      // the dark dots first, then the lit ones: two fills, not one per dot
+      ctx.fillStyle = offC;
+      for (row = 0; row < g.rows; row++) {
+        for (col = 0; col < g.cols; col++) {
+          k = row * g.cols + col;
+          x = x0 + col * ps;
+          y = y0 + row * ps;
+          if (g.on[k] && dotLit(lit, col / g.cols, x, y, S.seed)) continue;
+          ctx.fillRect(x + uo, y + uo, u, u);
+        }
+      }
+      ctx.fillStyle = onC;
+      for (row = 0; row < g.rows; row++) {
+        for (col = 0; col < g.cols; col++) {
+          k = row * g.cols + col;
+          x = x0 + col * ps;
+          y = y0 + row * ps;
+          if (g.on[k] && dotLit(lit, col / g.cols, x, y, S.seed)) ctx.fillRect(x, y, d, d);
+        }
+      }
+    }
+    ctx.fillStyle = keep;
+  }
+
+  /* ---- the lit frame ---------------------------------------------------- *
+   * A case frame lights like a strip of LEDs: red runs both ways round the
+   * edge from the point the pointer came in until the two ends meet, and
+   * runs back the same way when it leaves. Positions on the frame are
+   * measured clockwise from the top-left corner.                           */
+  function perimPt(r, s) {
+    var w = r.w, h = r.h, P = 2 * (w + h);
+    s = ((s % P) + P) % P;
+    if (s <= w) return [r.x + s, r.y];
+    if (s <= w + h) return [r.x + w, r.y + s - w];
+    if (s <= 2 * w + h) return [r.x + w - (s - w - h), r.y + h];
+    return [r.x, r.y + h - (s - 2 * w - h)];
+  }
+
+  // the part of the frame between a and b (b > a; either may wrap)
+  function strokePerim(p, r, a, b) {
+    var w = r.w, h = r.h, P = 2 * (w + h);
+    var corners = [0, w, w + h, 2 * w + h];
+    var prev = perimPt(r, a), pt;
+    for (var k = Math.floor(a / P); k <= Math.floor(b / P); k++) {
+      for (var i = 0; i < 4; i++) {
+        var c = corners[i] + k * P;
+        if (c <= a || c >= b) continue;
+        pt = perimPt(r, c);
+        p.line(prev[0], prev[1], pt[0], pt[1]);
+        prev = pt;
+      }
+    }
+    pt = perimPt(r, b);
+    p.line(prev[0], prev[1], pt[0], pt[1]);
+  }
+
+  // where on the frame a point outside or inside it is nearest
+  function perimNearest(r, px, py) {
+    var w = r.w, h = r.h;
+    var cx = clamp(px, r.x, r.x + w), cy = clamp(py, r.y, r.y + h);
+    var dl = cx - r.x, dr = r.x + w - cx, dt = cy - r.y, db = r.y + h - cy;
+    var m = Math.min(dl, dr, dt, db);
+    if (m === dt) return cx - r.x;
+    if (m === dr) return w + (cy - r.y);
+    if (m === db) return w + h + (r.x + w - cx);
+    return 2 * w + h + (r.y + h - cy);
+  }
+
+  // the part of the frame lit at e (0..1) when the light runs both ways
+  // from s0. outer: the frame's colour; inner: the hairline just inside it
+  function litFrame(p, r, s0, e, outer, inner, heads) {
+    var P = 2 * (r.w + r.h), half = e * P / 2;
+    var ri = { x: r.x + 1, y: r.y + 1, w: r.w - 2, h: r.h - 2 };
+    var k = 2 * (ri.w + ri.h) / P;
+    p.noFill();
+    // two hairlines, the frame and one just inside it, so the red reads at
+    // a glance without the cell growing a heavier border at rest
+    p.stroke(outer);
+    strokePerim(p, r, s0 - half, s0 + half);
+    p.stroke(inner);
+    strokePerim(p, ri, (s0 - half) * k, (s0 + half) * k);
+    if (heads) {
+      // the running ends carry a brighter head, the light itself
+      p.noStroke();
+      p.fill(outer);
+      var a = perimPt(r, s0 - half), b = perimPt(r, s0 + half);
+      p.rect(a[0] - 2, a[1] - 2, 5, 5);
+      p.rect(b[0] - 2, b[1] - 2, 5, 5);
+    }
+  }
+
+  function drawLitFrame(p, S, tile, e) {
+    litFrame(p, tile.rect, tile.hoverFrom || 0, e, S.col.accent, S.col.accent, e < 0.995);
+  }
+
+  // a cell that answers the pointer with its frame (red runs round it from
+  // where the pointer came in) rather than turning over: a hoverable text
+  // cell, and on a soft sheet every nav tile, so a door works like a card
+  function framesHover(tile, S) {
+    return tile.hoverable || (tile.kind === 'nav' && !!S.navCard);
+  }
+
+  // what a text cell is filled with: ink for an ink cell, the panel colour
+  // for a content panel, the ground for the rest (on a dark sheet all three
+  // are the ground: a cell reads by its frame)
+  function tileFill(tile, C) {
+    return tile.ink ? C.ink : tile.panel ? C.panel : C.ground;
+  }
+
+  // first load: the light runs round from the top-left corner until the two
+  // ends meet in the opposite one, holds, then the frame cools back to its
+  // line colour and the inner hairline fades into the panel
+  function drawIntroFrame(p, S, tile) {
+    var T = S.tune, it = tile.intro;
+    if (it.at === null) it.at = S.nowMs;
+    var t = S.nowMs - it.at;
+    var cool = T.INTRO_RUN_MS + T.INTRO_HOLD_MS;
+    if (t >= cool + T.INTRO_FADE_MS) { tile.intro = null; return; }
+    S.anyTween = true;
+    var e = t < T.INTRO_RUN_MS ? easeOutCubic(t / T.INTRO_RUN_MS) : 1;
+    var k = t > cool ? (t - cool) / T.INTRO_FADE_MS : 0;
+    var outer = k > 0 ? p.lerpColor(S.col.accent, S.col.frame, k) : S.col.accent;
+    var inner = k > 0 ? p.lerpColor(S.col.accent, tileFill(tile, S.col), k) : S.col.accent;
+    litFrame(p, tile.rect, 0, e, outer, inner, e < 0.995);
   }
 
   // vertical/horizontal rules at a fixed pitch, aligned to the canvas origin
@@ -710,7 +1068,7 @@
     var est = (vertical ? w / pitch : 0) + (horizontal ? h / pitch : 0);
     var guard = 0;
     while (est > S.tune.MAX_LINES_PER_CELL && guard++ < 3) { pitch *= 2; est /= 2; }
-    p.stroke(S.col.ink);
+    p.stroke(S.col.hatch);
     var g;
     if (vertical) {
       for (g = Math.ceil(x / pitch) * pitch; g < x + w; g += pitch) p.line(g, y, g, y + h);
@@ -750,7 +1108,7 @@
         var est = (w / k) * (h / k), guard = 0;
         while (est > T.MAX_LINES_PER_CELL && guard++ < 3) { k *= 2; est /= 4; }
         p.noStroke();
-        p.fill(C.ink);
+        p.fill(C.line);
         var gy0 = Math.floor(y / k), gy1 = Math.floor((y + h) / k);
         var gx0 = Math.floor(x / k), gx1 = Math.floor((x + w) / k);
         for (var gy = gy0; gy <= gy1; gy++) {
@@ -765,24 +1123,24 @@
       }
       case 'dot':
         p.noStroke();
-        p.fill(C.ink);
+        p.fill(C.line);
         p.rect(x, y, w, h);
         if (w >= 9) {
-          p.fill(C.paper);
+          p.fill(C.ground);
           var s = w / 5;
           p.rect(x + (w - s) / 2, y + (h - s) / 2, s, s);
         }
         break;
       case 'solid':
         p.noStroke();
-        p.fill(C.ink);
+        p.fill(C.line);
         p.rect(x, y, w, h);
         break;
     }
   }
 
   function drawLeaf(p, n, S) {
-    p.stroke(S.col.ink);
+    p.stroke(S.col.line);
     p.noFill();
     p.rect(n.x, n.y, n.w, n.h);
 
@@ -819,22 +1177,26 @@
 
   // nav tiles are lattice cells: flush solid ink, no inset chrome, no growth.
   // Hover is a polarity wipe: paper sweeps in from the left and every label
-  // pixel flips as the edge passes it - the cell simply changes sign.
+  // pixel flips as the edge passes it - the cell simply changes sign. On a
+  // soft sheet (NAV_PANEL) they rest on the panel grey with ink words and
+  // answer like a card instead: the panel stays and red runs round the frame.
   function drawTile(p, tile, S) {
     var r = tile.rect, C = S.col, T = S.tune;
     p.strokeWeight(T.STROKE_PX);
     if (tile.kind === 'text') {
-      if (tile.panel) {
-        // no special chrome: a content panel is just another lattice box, a
-        // hairline and a fill, so it sits in the artwork instead of on top
-        p.stroke(C.ink);
-        p.fill(C.panel);
-        p.rect(r.x, r.y, r.w, r.h);
-      } else {
-        p.stroke(C.ink);
-        p.fill(C.paper);
-        p.rect(r.x, r.y, r.w, r.h);
-      }
+      // no special chrome: a content panel is just another lattice box, a
+      // hairline and a fill, so it sits in the artwork instead of on top.
+      // A hoverable cell (a project on the start page) answers the pointer
+      // with its frame: red runs round it from where the pointer came in.
+      // Its result number is a display drawn here, in the artwork's squares.
+      // a gentler ease than the doors' wipe, so the light is seen running
+      var he = tile.hoverable ? 1 - (1 - tile.hoverT) * (1 - tile.hoverT) : 0;
+      p.stroke(C.frame);
+      p.fill(tileFill(tile, C));
+      p.rect(r.x, r.y, r.w, r.h);
+      if (tile.marks) drawMarks(p, S, tile);
+      if (he > 0.001) drawLitFrame(p, S, tile, he);
+      else if (tile.intro) drawIntroFrame(p, S, tile);
       return;
     }
     if (tile.kind === 'photo') {
@@ -842,8 +1204,8 @@
       // in the corner as the only hint that it responds to hover. The tick
       // is accent red - the pointer's own colour, so the mark reads as
       // something the cursor can act on rather than more lattice.
-      p.stroke(C.ink);
-      p.fill(C.paper);
+      p.stroke(C.line);
+      p.fill(C.ground);
       p.rect(r.x, r.y, r.w, r.h);
       p.stroke(C.accent);
       p.line(r.x + 6, r.y + r.h - 6, r.x + 14, r.y + r.h - 6);
@@ -851,18 +1213,32 @@
       return;
     }
 
-    var e = easeOutCubic(tile.hoverT);
+    var card = framesHover(tile, S);
+    var e = card ? 0 : easeOutCubic(tile.hoverT);
     var edge = r.x + r.w * e;
     p.noStroke();
-    if (e > 0.001) { p.fill(C.paper); p.rect(r.x, r.y, r.w * e, r.h); }
-    if (e < 0.999) { p.fill(C.ink); p.rect(edge, r.y, r.x + r.w - edge, r.h); }
+    if (e > 0.001) { p.fill(C.navOn); p.rect(r.x, r.y, r.w * e, r.h); }
+    if (e < 0.999) { p.fill(C.navRest); p.rect(edge, r.y, r.x + r.w - edge, r.h); }
     p.noFill();
-    // the frame reddens with the wipe: ink at rest, the pointer's own accent
-    // once the tile has turned over, so the hover reads as a live edge
-    p.stroke(e > 0.001 ? p.lerpColor(C.ink, C.accent, e) : C.ink);
+    // the frame reddens with the wipe: the frame colour at rest (on a dark
+    // sheet that is what tells the ink cell from the ink ground), the
+    // pointer's own accent once the tile has turned over, so the hover
+    // reads as a live edge
+    p.stroke(e > 0.001 ? p.lerpColor(C.frame, C.accent, e) : C.frame);
     p.rect(r.x, r.y, r.w, r.h);
+    // a door on a soft sheet: the card's light, with the card's gentler ease
+    if (card) {
+      var he = 1 - (1 - tile.hoverT) * (1 - tile.hoverT);
+      if (he > 0.001) drawLitFrame(p, S, tile, he);
+    }
 
     if (!tile.lines.length) return;
+    // on a scrolling sheet the label switches on when it first comes in
+    var light = null;
+    if (S.cull) {
+      var lt = litProgress(S, tile.id, r.y, r.y + r.h, tile.hovered);
+      if (lt < 1) light = { t: lt, x0: r.x, w: r.w };
+    }
     var maxCols = 1;
     for (var i = 0; i < tile.lines.length; i++) {
       maxCols = Math.max(maxCols, wordCols(tile.lines[i].t) * tile.lines[i].scale);
@@ -872,14 +1248,17 @@
     var ps = clamp(Math.min(Math.floor(r.w / (maxCols + 9)), Math.floor(r.h / 24)),
       T.TILE_LABEL_PS_MIN, tile.labelMax || T.TILE_LABEL_PS_MAX);
     var inset = 2 * ps;
+    var padL = tile.padL !== null ? tile.padL : inset;
+    var padR = tile.padR !== null ? tile.padR : inset;
+    var padY = tile.padY !== null ? tile.padY : inset;
     for (var j = 0; j < tile.lines.length; j++) {
       var l = tile.lines[j];
       var lps = Math.max(2, Math.round(ps * l.scale));
       var wpx = wordCols(l.t) * lps;
-      var x = l.h === 'right' ? r.x + r.w - inset - wpx : r.x + inset;
+      var x = l.h === 'right' ? r.x + r.w - padR - wpx : r.x + padL;
       var rowOff = l.row * 10 * ps; // stacking unit stays in base ps
-      var y = l.v === 'bottom' ? r.y + r.h - inset - 7 * lps - rowOff : r.y + inset + rowOff;
-      drawPixelWord(p, S, l.t, x, y, lps, edge);
+      var y = l.v === 'bottom' ? r.y + r.h - padY - 7 * lps - rowOff : r.y + padY + rowOff;
+      drawPixelWord(p, S, l.t, x, y, lps, edge, light);
     }
   }
 
@@ -888,7 +1267,7 @@
     p.noStroke();
     for (var y = 0; y < p.height; y += s) {
       for (var x = 0; x < p.width; x += s) {
-        p.fill(p.lerpColor(S.col.paper, S.col.ink, S.field.sample(x + s / 2, y + s / 2)));
+        p.fill(p.lerpColor(S.col.ground, S.col.line, S.field.sample(x + s / 2, y + s / 2)));
         p.rect(x, y, s, s);
       }
     }
@@ -900,7 +1279,8 @@
       'leaves ' + S.leafCount,
       'degrade ' + S.degradeLevel,
       't ' + S.field.getT().toFixed(3),
-      'drift x' + S.driftMult
+      'drift x' + S.driftMult,
+      'flow ' + S.field.getFlow().toFixed(0)
     ];
     p.noStroke();
     p.fill(S.col.ink);
@@ -912,9 +1292,41 @@
     for (var i = 0; i < lines.length; i++) p.text(lines[i], 14, 15 + i * 14);
   }
 
+  // p5 remembers the stroke and fill it last set and skips setting the same
+  // one again. The band's clip is undone with ctx.restore(), which would put
+  // back an older colour behind p5's back: after an ink arrival p5 believed
+  // it was drawing ink while the canvas drew paper on paper. Carry the
+  // colours over the restore so the canvas stays what p5 thinks it is.
+  function restoreKeepingStyle(ctx) {
+    var ss = ctx.strokeStyle, fs = ctx.fillStyle, lw = ctx.lineWidth;
+    ctx.restore();
+    ctx.strokeStyle = ss;
+    ctx.fillStyle = fs;
+    ctx.lineWidth = lw;
+  }
+
   function renderFrame(p, S) {
-    p.background(S.col.paper);
-    if (S.fieldView) { drawFieldView(p, S); if (S.debug) drawHUD(p, S); return; }
+    // a culled sheet repaints only the band in view, clipped, so the rest
+    // of the canvas keeps its last finished frame until it scrolls back in
+    var band = S.cull && !S.fullPaint ? S.view : null;
+    var ctx = p.drawingContext;
+    if (band) {
+      var pd = p.pixelDensity();
+      ctx.save();
+      ctx.setTransform(pd, 0, 0, pd, 0, 0);
+      ctx.beginPath();
+      ctx.rect(0, band.y0, p.width, Math.max(0, band.y1 - band.y0));
+      ctx.clip();
+    }
+    var wasBuilding = S.buildProgress < 1, hadIn = !!(S.trans && S.trans.mode === 'in');
+
+    p.background(S.col.ground);
+    if (S.fieldView) {
+      drawFieldView(p, S);
+      if (S.debug) drawHUD(p, S);
+      if (band) restoreKeepingStyle(ctx);
+      return;
+    }
     p.strokeWeight(S.tune.STROKE_PX);
     S.anyTween = false;
 
@@ -926,14 +1338,25 @@
       if (S.buildProgress < 1) limit = easeOutCubic(S.buildProgress) * (p.width + 80);
     }
 
-    for (var i = 0; i < S.roots.length; i++) drawNode(p, S.roots[i], S, limit);
+    for (var i = 0; i < S.roots.length; i++) {
+      var n = S.roots[i];
+      if (band && (n.y + n.h < band.y0 || n.y > band.y1)) continue;
+      drawNode(p, n, S, limit);
+    }
     for (var t = 0; t < S.tiles.length; t++) {
-      if (S.tiles[t].rect.x <= limit) drawTile(p, S.tiles[t], S);
+      var tr = S.tiles[t].rect;
+      if (band && (tr.y + tr.h < band.y0 || tr.y > band.y1)) continue;
+      if (tr.x <= limit) drawTile(p, S.tiles[t], S);
     }
 
-    if (S.trans) drawMoldPass(p, S);
+    if (S.trans) drawMoldPass(p, S, band);
 
     if (S.debug) drawHUD(p, S);
+    if (band) restoreKeepingStyle(ctx);
+
+    // the sheet outside the band was last painted mid-sweep (or never, while
+    // arriving black): once the build-in or the arrival ends, paint it all
+    S.fullPaint = S.cull && ((wasBuilding && S.buildProgress >= 1) || (hadIn && !S.trans));
   }
 
   /* mold transition: a cell is consumed once the wavefront passes its
@@ -969,18 +1392,31 @@
     }
   }
 
-  function drawMoldPass(p, S) {
+  function drawMoldPass(p, S, band) {
     var tr = S.trans, T = S.tune;
+    if (!tr.origin) {
+      // a culled sheet centres its transition on what is on screen, which
+      // is only known once frames run (the page may jump to an anchor first)
+      var sc = S.screen || { y0: 0, y1: p.height };
+      var vr = { x0: 0, x1: p.width, y0: sc.y0, y1: sc.y1 };
+      tr.origin = { x: p.width / 2, y: (vr.y0 + vr.y1) / 2 };
+      tr.maxDist = moldMaxDistRect(tr.origin, vr);
+    }
     tr.t = Math.min(1, tr.t + S.dt / (tr.mode === 'out' ? T.MOLD_OUT_MS : T.MOLD_IN_MS));
     var prog = tr.mode === 'out' ? tr.t : 1 - tr.t;
 
     p.strokeWeight(T.STROKE_PX);
     var i;
-    for (i = 0; i < S.roots.length; i++) drawMoldNode(p, S, prog, S.roots[i]);
+    for (i = 0; i < S.roots.length; i++) {
+      var n = S.roots[i];
+      if (band && (n.y + n.h < band.y0 || n.y > band.y1)) continue;
+      drawMoldNode(p, S, prog, n);
+    }
     // reserved tile spans have no quadtree cells: consume them in
     // lattice-cell chunks so panels get eaten organically too
     for (i = 0; i < S.tiles.length; i++) {
       var r = S.tiles[i].rect;
+      if (band && (r.y + r.h < band.y0 || r.y > band.y1)) continue;
       for (var gy = r.y; gy < r.y + r.h - 1; gy += S.latCH) {
         for (var gx = r.x; gx < r.x + r.w - 1; gx += S.latCW) {
           drawMoldRect(p, S, prog, gx, gy,
@@ -1016,7 +1452,7 @@
     window.p5.disableFriendlyErrors = true; // FES is a real perf drag
 
     var mode = MODES[opts.mode] ? opts.mode : 'landing';
-    var tune = merge(TUNE, MODES[mode], VARIANTS[opts.variant] || null, opts.tune || null);
+    var tune = merge(TUNE, MODES[mode], VARIANTS[opts.variant] || null, sheetTune(), opts.tune || null);
 
     var S = {
       tune: tune,
@@ -1042,6 +1478,18 @@
       buildProgress: 1,
       trans: null, arrivedOnce: false,
       maxDepth: tune.MAX_DEPTH, maxLeavesSoft: tune.MAX_LEAVES_SOFT, maxLeavesHard: tune.MAX_LEAVES_HARD,
+      leavesSoft0: tune.MAX_LEAVES_SOFT, leavesHard0: tune.MAX_LEAVES_HARD,
+      // culled (scrolling) sheet: the band being worked, the part actually
+      // on screen, and the pointer in client coordinates (a page scrolling
+      // under a still mouse moves the pointer across the sheet)
+      cull: !!opts.cull, view: null, screen: null, fullPaint: false, passNo: 0,
+      clientX: -1, clientY: -1, pointerIn: false,
+      scrollPos: 0,       // how far the sheet has scrolled up past the screen top
+      lastScrollPos: null, scrollV: 0, // the page's smoothed scroll speed (px/ms), see p.draw
+      isStill: false,     // still() as of this frame, for the module-level painters
+      // displays outlive rebuilds: the numbers a page set, and when each
+      // display switched on (a resize must not switch them on again)
+      marks: {}, litAt: {},
       nowMs: 0, dt: 16,
       resizeTimer: null,
       dead: false,
@@ -1058,8 +1506,40 @@
       var low = S.density === 'low';
       S.cellScale = (small || low) ? tune.MOBILE_CELL_SCALE : 1;
       S.maxDepth = small ? Math.min(tune.MOBILE_MAX_DEPTH, tune.MAX_DEPTH) : tune.MAX_DEPTH;
-      S.maxLeavesSoft = small ? Math.min(tune.MOBILE_MAX_LEAVES, tune.MAX_LEAVES_SOFT) : tune.MAX_LEAVES_SOFT;
-      S.maxLeavesHard = small ? Math.round(S.maxLeavesSoft * 1.33) : tune.MAX_LEAVES_HARD;
+      S.leavesSoft0 = small ? Math.min(tune.MOBILE_MAX_LEAVES, tune.MAX_LEAVES_SOFT) : tune.MAX_LEAVES_SOFT;
+      S.leavesHard0 = small ? Math.round(S.leavesSoft0 * 1.33) : tune.MAX_LEAVES_HARD;
+      setCaps(S, 1);
+    }
+
+    function screenH() {
+      return window.innerHeight || document.documentElement.clientHeight || 800;
+    }
+
+    // which part of a culled sheet is on screen, plus a margin above and
+    // below so the art just out of view is already current when it scrolls
+    // in. One layout read per frame.
+    function updateView(p) {
+      var r = container.getBoundingClientRect();
+      var vh = screenH();
+      var y0 = clamp(-r.top, 0, p.height), y1 = clamp(vh - r.top, 0, p.height);
+      var m = vh * tune.CULL_MARGIN_FRAC;
+      S.screen = { y0: y0, y1: y1 };
+      S.view = { y0: Math.max(0, y0 - m), y1: Math.min(p.height, y1 + m) };
+      S.scrollPos = -r.top;
+      S.px = S.clientX - r.left;
+      S.py = S.clientY - r.top;
+      setCaps(S, (S.view.y1 - S.view.y0) / vh);
+    }
+
+    // a sheet several screens tall is one canvas: keep it inside what
+    // browsers will allocate (iOS stops near 16.7M pixels per canvas) and
+    // under a GPU's texture height, trading a little sharpness if it must
+    function densityFor(w, h) {
+      var d = Math.min(tune.PIXEL_DENSITY_CAP, window.devicePixelRatio || 1);
+      if (!S.cull) return d;
+      var budget = S.touch ? 16e6 : 36e6;
+      d = Math.min(d, Math.sqrt(budget / Math.max(1, w * h)), 16000 / Math.max(1, h));
+      return Math.max(0.5, d);
     }
 
     function fireTiles() {
@@ -1076,9 +1556,11 @@
       var fbm = makeFbm(S.seed, tune.FBM_OCTAVES, tune.FBM_GAIN);
       envProfile(w);
 
+      // a culled sheet sizes its blobs by the screen, not by its own height,
+      // so each screenful reads like a one-screen page
       var featurePx = tune.FIELD_FEATURE_PX > 0
         ? tune.FIELD_FEATURE_PX
-        : Math.max(60, tune.FIELD_FEATURE_FRAC * Math.min(w, h));
+        : Math.max(60, tune.FIELD_FEATURE_FRAC * Math.min(w, S.cull ? Math.min(h, screenH()) : h));
       S.field = makeField(fbm, {
         featurePx: featurePx,
         shear: tune.DIAG_SHEAR,
@@ -1090,6 +1572,12 @@
         ox: rng() * 64,
         oy: rng() * 64
       });
+      // a sheet built part way down the page starts with its field already
+      // where the scroll has taken it (still pages keep the seeded frame)
+      if (S.cull && !still()) {
+        S.scrollPos = -container.getBoundingClientRect().top;
+        S.field.setFlow(-tune.SCROLL_FLOW * S.scrollPos);
+      }
 
       // lattice dims first, tiles claim spans, then the rest becomes roots;
       // rng call order is the contract that keeps a seed reproducible
@@ -1097,11 +1585,19 @@
         ? tune.MOBILE_CELL_SCALE : (S.density === 'low' ? tune.MOBILE_CELL_SCALE : 1));
       var cols = clamp(Math.round(w / target), 2, 16);
       var rows = clamp(Math.round(h / target), 1, 24);
+      // a page that composed its sheet on its own lattice says how many
+      // columns it used (the start page uses a finer one on phones)
+      var wantCols = typeof opts.cols === 'function' ? opts.cols() : opts.cols;
+      if (wantCols > 0) cols = clamp(Math.round(wantCols), 2, 48);
       var stacked = (S.touch || w < tune.MOBILE_MAX_W) && mode === 'landing';
       // tiles may be a function so pages can re-derive spans per rebuild
       var tileDefs = typeof opts.tiles === 'function' ? opts.tiles() : opts.tiles;
       var navCount = (tileDefs || []).filter(function (t) { return t.kind !== 'text' && t.kind !== 'photo'; }).length;
       if (stacked && navCount) rows = Math.max(rows, 2 + navCount * 2);
+      // a page that composed its sheet in rows says how many; it sized the
+      // container to match, so the cells stay square
+      var wantRows = typeof opts.rows === 'function' ? opts.rows() : opts.rows;
+      if (wantRows > 0) rows = clamp(Math.round(wantRows), 1, 400);
       var cw = w / cols, ch = h / rows;
       S.latCW = cw;
       S.latCH = ch;
@@ -1111,6 +1607,8 @@
       S.tiles = (tileDefs && tileDefs.length)
         ? placeTiles(tileDefs, cols, rows, rng, tune, stacked, cw, ch, opts.layout)
         : [];
+      // until the page measures them again, displays keep their last place
+      for (var mi = 0; mi < S.tiles.length; mi++) S.tiles[mi].marks = S.marks[S.tiles[mi].id] || null;
 
       var lattice = makeLatticeAt(w, h, cols, rows, cw, ch, rng, tune, S.tiles);
       S.roots = lattice.roots;
@@ -1121,9 +1619,13 @@
       S.pointerOn = false;
       S.degradeLevel = 0;
       S.recoverStreak = 0;
+      // a culled sheet resolves all of itself once, with a budget for every
+      // screen it holds; the first frame paints all of it
+      if (S.cull) setCaps(S, h / screenH());
       S.initialPass = true;
       updateTree(S);
       S.initialPass = false;
+      S.fullPaint = S.cull;
 
       // a rebuild while frozen must land on the finished sheet: with no loop
       // running there are no frames to carry a build-in to 1
@@ -1137,8 +1639,9 @@
         S.trans = {
           mode: 'in',
           t: 0,
-          origin: { x: w / 2, y: h / 2 },
-          maxDist: moldMaxDist(null, { width: w, height: h }),
+          // culled: centred on the screen once the first frame knows it
+          origin: S.cull ? null : { x: w / 2, y: h / 2 },
+          maxDist: S.cull ? 0 : moldMaxDist(null, { width: w, height: h }),
           cb: typeof opts.onArrived === 'function' ? opts.onArrived : null
         };
         // overlays must never stay hidden if frames stall before reveal ends
@@ -1147,6 +1650,8 @@
           if (S.dead || !S.trans || S.trans.mode !== 'in') return;
           var cb = S.trans.cb;
           S.trans = null;
+          // a culled sheet still holds ink off screen: clear it all at once
+          S.fullPaint = S.cull;
           if (cb) cb();
           if (S.p && !S.looping) S.p.redraw();
         }, tune.MOLD_IN_MS + 400);
@@ -1198,12 +1703,31 @@
       S.p = p;
 
       p.setup = function () {
-        p.pixelDensity(Math.min(tune.PIXEL_DENSITY_CAP, window.devicePixelRatio || 1));
+        p.pixelDensity(densityFor(Math.max(2, container.clientWidth), Math.max(2, container.clientHeight)));
         var renderer = p.createCanvas(Math.max(2, container.clientWidth), Math.max(2, container.clientHeight));
         renderer.elt.setAttribute('aria-hidden', 'true'); // hosts carry semantics
+        // paper and ink are the two inks; ground and line say which is the
+        // sheet and which draws on it (swapped on a dark sheet)
+        var dark = !!tune.DARK;
+        var paper = p.color(tune.PAPER), ink = p.color(tune.INK);
+        var ground = dark ? ink : paper;
+        var line = p.color(dark ? tune.LINE_DARK : tune.LINE || tune.INK);
+        var panel = dark ? ink : p.color(tune.PANEL);
+        // a nav tile at rest and turned over, each with its words in the
+        // other colour: ink turning to paper. On a soft sheet it never turns
+        // over: it rests on the panel with ink words and answers the pointer
+        // with its frame, like a card (navCard)
+        var navPanel = !!tune.NAV_PANEL && !dark;
+        S.dark = dark;
+        S.navCard = navPanel;
         S.col = {
-          paper: p.color(tune.PAPER), ink: p.color(tune.INK),
-          panel: p.color(tune.PANEL), accent: p.color(tune.ACCENT)
+          paper: paper, ink: ink, panel: panel, accent: p.color(tune.ACCENT),
+          ledOff: p.color(tune.LED_OFF),
+          ground: ground, line: line,
+          frame: p.color(dark ? tune.FRAME_DARK : tune.FRAME || tune.LINE || tune.INK),
+          hatch: p.lerpColor(ground, line, clamp(tune.HATCH_MIX, 0, 1)),
+          navRest: navPanel ? panel : ink, navRestWord: navPanel ? ink : paper,
+          navOn: navPanel ? panel : paper, navOnWord: ink
         };
         build(p);
         if (S.animate === true && !still()) {
@@ -1227,6 +1751,7 @@
         dt = Math.max(0.01, Math.min(dt, tune.DT_CLAMP_MS));
         S.dt = dt;
         S.nowMs = nowMs;
+        S.isStill = still();
 
         // time evolution
         if (mode === 'card') {
@@ -1244,22 +1769,56 @@
           S.field.advance(dt * S.driftMult);
         }
 
-        // ambient pointer (window-level tracking; overlays cannot block it)
-        S.pointerOn = S.interactive && !still() && !S.touch && S.pointerSeen &&
-          p.mouseX >= 0 && p.mouseY >= 0 && p.mouseX <= p.width && p.mouseY <= p.height;
-        S.px = p.mouseX;
-        S.py = p.mouseY;
+        // ambient pointer (window-level tracking; overlays cannot block it).
+        // A culled sheet reads it fresh against where the sheet is now, so
+        // scrolling under a still mouse ripples the art passing beneath it.
+        if (S.cull) {
+          updateView(p);
+          S.pointerOn = S.interactive && !still() && !S.touch && S.pointerIn &&
+            S.px >= 0 && S.py >= 0 && S.px <= p.width && S.py <= p.height;
+          // scrolling plays the field: it drifts at a share of the page's
+          // speed, capped, and eases in and out, so it carries on a moment
+          // after the page stops (the off-screen parts settle in updateTree)
+          if (!still() && tune.SCROLL_FLOW) {
+            var moved = S.lastScrollPos === null ? 0 : S.scrollPos - S.lastScrollPos;
+            // a jump (a restored scroll, a resize) is not scrolling
+            if (Math.abs(moved) > screenH()) moved = 0;
+            // wheels and trackpads scroll in steps: smooth the page's speed
+            // first, then cap what the field takes from it
+            // (held to what the cap lets through, so a fast fling is not
+            // remembered: the field eases out as soon as the page stops)
+            var vMax = tune.SCROLL_FLOW_MAX_PX_S / 1000, sMax = vMax / tune.SCROLL_FLOW;
+            S.scrollV += (moved / dt - S.scrollV) * (1 - Math.exp(-dt / tune.SCROLL_FLOW_TAU_MS));
+            S.scrollV = clamp(S.scrollV, -sMax, sMax);
+            if (moved === 0 && Math.abs(S.scrollV) < 1e-3) S.scrollV = 0;
+            if (S.scrollV) S.field.setFlow(S.field.getFlow() - tune.SCROLL_FLOW * S.scrollV * dt);
+          }
+          S.lastScrollPos = S.scrollPos;
+        } else {
+          S.pointerOn = S.interactive && !still() && !S.touch && S.pointerSeen &&
+            p.mouseX >= 0 && p.mouseY >= 0 && p.mouseX <= p.width && p.mouseY <= p.height;
+          S.px = p.mouseX;
+          S.py = p.mouseY;
+        }
 
         // tile hover wipe (reduced motion snaps; setTileHover repaints)
         var tilesAnimating = false;
         for (var i = 0; i < S.tiles.length; i++) {
           var tl = S.tiles[i];
-          if (tl.kind !== 'nav') continue;
+          if (tl.kind !== 'nav' && !tl.hoverable) continue;
           var tt = tl.hovered ? 1 : 0;
+          // a frame lights from where the pointer came in; from the
+          // top-left corner when focus came from the keyboard
+          if (framesHover(tl, S) && tl.hovered && tl.hoverT === 0) {
+            var rr = tl.rect;
+            var near = S.pointerOn && S.px > rr.x - 40 && S.px < rr.x + rr.w + 40 &&
+              S.py > rr.y - 40 && S.py < rr.y + rr.h + 40;
+            tl.hoverFrom = near ? perimNearest(rr, S.px, S.py) : 0;
+          }
           if (still()) {
             tl.hoverT = tt;
           } else if (tl.hoverT !== tt) {
-            var step = dt / tune.TILE_HOVER_EASE_MS;
+            var step = dt / (framesHover(tl, S) ? tune.FRAME_RUN_MS : tune.TILE_HOVER_EASE_MS);
             tl.hoverT = tt > tl.hoverT ? Math.min(1, tl.hoverT + step) : Math.max(0, tl.hoverT - step);
             if (tl.hoverT !== tt) tilesAnimating = true;
           }
@@ -1305,6 +1864,10 @@
     function rebuildToContainer() {
       if (S.dead || !S.p) return;
       var w2 = Math.max(2, container.clientWidth), h2 = Math.max(2, container.clientHeight);
+      if (S.cull) {
+        var d2 = densityFor(w2, h2);
+        if (Math.abs(d2 - S.p.pixelDensity()) > 0.01) S.p.pixelDensity(d2);
+      }
       S.p.resizeCanvas(w2, h2, true);
       build(S.p);
       if (!S.looping) S.p.redraw();
@@ -1338,16 +1901,21 @@
         for (var i = 0; i < S.tiles.length; i++) {
           var t = S.tiles[i];
           t.hoverT = t.hovered ? 1 : 0;
+          t.intro = null; // a frame frozen mid-run would stay red
           if (t.anim) { t.rect = t.anim.to; t.anim = null; moved = true; }
         }
         S.buildProgress = 1;
         // the tree still holds hover splits and mid-flight style tweens:
         // resolve both to their steady state, then paint that one frame
+        // (a culled sheet settles and paints all of itself: no frames will
+        // follow to bring the parts out of view up to date)
         S.nowMs = S.p.millis();
         S.dt = 16;
+        if (S.cull) setCaps(S, S.p.height / screenH());
         S.initialPass = true;
         updateTree(S);
         S.initialPass = false;
+        S.fullPaint = S.cull;
         S.p.redraw();
         if (moved) fireTiles();
       } else if (S.animate === true) {
@@ -1385,6 +1953,20 @@
     if (typeof ResizeObserver === 'function') {
       ro = new ResizeObserver(scheduleRebuildIfResized);
       ro.observe(container);
+    }
+
+    // a culled sheet keeps the pointer in client coordinates (see p.draw)
+    function onPointerMove(ev) {
+      S.clientX = ev.clientX;
+      S.clientY = ev.clientY;
+      S.pointerIn = true;
+    }
+    function onPointerOut(ev) {
+      if (!ev.relatedTarget) S.pointerIn = false;
+    }
+    if (S.cull) {
+      window.addEventListener('mousemove', onPointerMove, { passive: true });
+      document.addEventListener('mouseout', onPointerOut);
     }
 
     var handle = {
@@ -1446,10 +2028,58 @@
         }
       },
 
+      // dot-matrix displays inside a text tile, e.g. a case's result:
+      // [{ t: '500+', x, y, ps, cols?, rows? }], x/y in px from the tile's
+      // corner, ps the dot pitch; cols/rows ask for a bigger panel with the
+      // words in its middle. They are kept through rebuilds until set again.
+      // Returns how many it can draw: a text with a glyph the face lacks is
+      // skipped, and the page should keep showing its own text for that one.
+      setTileMarks: function (id, marks) {
+        if (S.dead) return 0;
+        var list = [];
+        (marks || []).forEach(function (m) {
+          // lines: several lines in one display, gap unlit rows apart
+          var lines = (m.lines || [m.t]).map(function (s) {
+            return String(s || '').toUpperCase().trim();
+          }).filter(Boolean);
+          var grid = lines.length ? markLines(lines, m.cols, m.rows, m.gap) : null;
+          if (!grid) return;
+          list.push({
+            t: lines.join(' '), grid: grid, x: Math.round(m.x), y: Math.round(m.y),
+            ps: Math.max(2, Math.round(m.ps) || 5),
+            ms: m.ms > 0 ? m.ms : 0 // how long it takes to switch on
+          });
+        });
+        S.marks[id] = list.length ? list : null;
+        for (var i = 0; i < S.tiles.length; i++) {
+          if (S.tiles[i].id === id) S.tiles[i].marks = S.marks[id];
+        }
+        // a still sheet only paints when asked, and all of itself
+        if (S.cull && S.isStill) S.fullPaint = true;
+        safeRedraw();
+        return list.length;
+      },
+
+      // a text tile's first-load moment: its frame lights red round from
+      // the top-left corner, holds, and cools back to ink. Nothing when the
+      // artwork is still (reduced motion, or the motion switch).
+      introTile: function (id) {
+        if (S.dead || !S.p || still()) return false;
+        var hit = false;
+        for (var i = 0; i < S.tiles.length; i++) {
+          if (S.tiles[i].id === id && S.tiles[i].kind === 'text') {
+            S.tiles[i].intro = { at: null };
+            hit = true;
+          }
+        }
+        if (hit && !S.looping && !S.hidden) { S.looping = true; S.p.loop(); }
+        return hit;
+      },
+
       setTileHover: function (id) {
         var changed = false;
         for (var i = 0; i < S.tiles.length; i++) {
-          if (S.tiles[i].kind !== 'nav') continue;
+          if (S.tiles[i].kind !== 'nav' && !S.tiles[i].hoverable) continue;
           var hov = S.tiles[i].id === id;
           if (S.tiles[i].hovered !== hov) { S.tiles[i].hovered = hov; changed = true; }
         }
@@ -1466,12 +2096,15 @@
         }
       },
 
-      // leaf cell under a canvas-space point; null over tiles / outside
-      cellAt: function (x, y) {
+      // leaf cell under a canvas-space point; null over tiles / outside.
+      // minW (optional) stops the descent before cells get narrower than
+      // that, so dense artwork still answers with a usable block
+      cellAt: function (x, y, minW) {
         for (var i = 0; i < S.roots.length; i++) {
           var n = S.roots[i];
           if (x < n.x || y < n.y || x >= n.x + n.w || y >= n.y + n.h) continue;
           while (n.children) {
+            if (minW && n.w / 2 < minW) break;
             var idx = (x >= n.x + n.w / 2 ? 1 : 0) + (y >= n.y + n.h / 2 ? 2 : 0);
             n = n.children[idx];
           }
@@ -1497,11 +2130,14 @@
           return;
         }
         if (S.trans) return; // already transitioning
+        // a culled sheet only has to fill the screen: measure the reach to
+        // its far corner, not to the bottom of the whole sheet
+        var sc = S.cull && S.screen ? { x0: 0, x1: S.p.width, y0: S.screen.y0, y1: S.screen.y1 } : null;
         S.trans = {
           mode: 'out',
           t: 0,
-          origin: origin || { x: S.p.width / 2, y: S.p.height / 2 },
-          maxDist: moldMaxDist(origin, S.p),
+          origin: origin || (sc ? null : { x: S.p.width / 2, y: S.p.height / 2 }),
+          maxDist: sc ? (origin ? moldMaxDistRect(origin, sc) : 0) : moldMaxDist(origin, S.p),
           cb: onDone || null
         };
         if (!S.looping && !S.loopWanted) { S.looping = true; S.p.loop(); }
@@ -1539,6 +2175,8 @@
         var li = listeners.indexOf(onMotion);
         if (li !== -1) listeners.splice(li, 1);
         document.removeEventListener('visibilitychange', onVisibility);
+        window.removeEventListener('mousemove', onPointerMove);
+        document.removeEventListener('mouseout', onPointerOut);
         instance.remove();
         S.p = null;
       }
@@ -1549,4 +2187,7 @@
 
   window.createGridSketch = createGridSketch;
   window.pixelWordSVG = pixelWordSVG;
+  // how many dot columns a word takes in the pixel face (pages that fit a
+  // display to a box, the start page's headline)
+  window.pixelWordCols = function (text) { return wordCols(String(text).toUpperCase()); };
 })();

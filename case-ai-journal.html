@@ -39,7 +39,7 @@
   </header>
 
   <nav class="case-cell" data-cell="menu" aria-label="Primary">
-    <a href="work.html" aria-current="true">01 WORK</a>
+    <a href="index.html#work" aria-current="true">01 WORK</a>
     <a href="art.html">02 SIDE QUESTS</a>
     <a href="about.html">03 ABOUT</a>
   </nav>
@@ -51,15 +51,22 @@
 
     <!-- HEADER / HERO -->
     <section class="case-panel case-hero" id="hero" data-nav="INTRO">
-      <h1>AI JOURNALING ASSISTANT</h1>
+      <h1 data-px="words">AI JOURNALING ASSISTANT</h1>
       <p class="case-sub">Less time writing notes. More time with patients.</p>
+      <!-- the result comes before the story: the three numbers sit under the
+           title, where a visitor who reads nothing else still sees them -->
+      <ul class="case-metrics case-metrics--top" aria-label="Results">
+        <li><strong data-px>500+</strong><span>paying subscriptions, across brands and products</span></li>
+        <li><strong data-px>1,600</strong><span>hours of use a day, across markets</span></li>
+        <li><strong data-px>20 min</strong><span>saved per session, four to five hours a week</span></li>
+      </ul>
       <dl class="case-facts">
-        <div><dt>ROLE</dt><dd>Lead product designer + front-end dev</dd></div>
-        <div><dt>TEAM</dt><dd>Me + one full-stack developer</dd></div>
-        <div><dt>TIMELINE</dt><dd>6 weeks, 2025</dd></div>
-        <div><dt>PLATFORM</dt><dd>Web app</dd></div>
+        <div><dt><span class="ico ico-user" aria-hidden="true"></span>ROLE</dt><dd>Product designer. Led research, design and front-end</dd></div>
+        <div><dt><span class="ico ico-users" aria-hidden="true"></span>TEAM</dt><dd>Me + one full-stack developer</dd></div>
+        <div><dt><span class="ico ico-calendar" aria-hidden="true"></span>TIMELINE</dt><dd>6 weeks, 2025</dd></div>
+        <div><dt><span class="ico ico-monitor" aria-hidden="true"></span>PLATFORM</dt><dd>Web app</dd></div>
       </dl>
-      <p class="case-lede">I helped launch the product's first AI initiative, meant to lead our AI growth, and led the research, design, and front-end development on it. What we built is an assistant that helps practitioners write their journal notes: it listens to the session and drafts the note inside the journal they already use.</p>
+      <p class="case-lede">Nordhealth's first AI assistant. It listens to a session and drafts the clinical note, inside the journal practitioners already use. I led the research and the design, and built the front end.</p>
       <!-- the hero is the product: one screen at a time. HERO is the assistant
            mid-draft, DESKTOP is the session workspace it drafts in, MOBILE is
            the same thing on a phone. Small marks sit on the interface; on a
@@ -147,19 +154,21 @@
 
     <!-- THE PROBLEM -->
     <section class="case-panel" id="problem" data-nav="THE PROBLEM">
-      <h2 class="case-h">THE PROBLEM</h2>
-      <p>A psychologist finishes a heavy 50-minute session. Before the next patient arrives, they have a few minutes to turn it into a compliant journal entry. Practitioners named this their number one time sink, and it takes away from what they actually want to do, which is spend time with patients. A fun analogy: practitioners see our system as toilet paper. Something they need and have to use, but not something they enjoy. The quicker it is done, the better. So the goal was to make all the admin work as easy and quick as possible.</p>
-      <p>The AI startups were moving quickly, and standalone scribes threatened to own this workflow before we did. To stay competitive, and to catch this new segment, it was important that we started moving AI-integrated solutions into our own product.</p>
+      <h2 class="case-h" data-px="words">THE NOTE NOBODY WANTS TO WRITE</h2>
+      <blockquote class="case-quote">If I forgot to put on the transcription, I'll cry because then I have to do much work.</blockquote>
+      <p>That is one psychologist, on a day without the assistant. The work they mean is the note. A heavy 50-minute session ends, and before the next patient arrives there are a few minutes to turn it into a compliant journal entry. Practitioners named this their number one time sink, and it takes time from what they actually want to do, which is be with patients.</p>
+      <p>A fun analogy: practitioners see our system as toilet paper. Something they need and have to use, but not something they enjoy. The quicker it is done, the better. So the goal was to make the admin as quick and easy as possible.</p>
+      <p>There was a clock on it too. AI startups were moving fast, and standalone scribes threatened to own this workflow before we did.</p>
     </section>
 
     <!-- DISCOVERY & INSIGHT -->
     <section class="case-panel" id="discovery" data-nav="DISCOVERY">
-      <h2 class="case-h">DISCOVERY &amp; INSIGHT</h2>
-      <p>Discovery combined user pain points, competitor analysis, and internal product and workflow exploration. The pain points came mainly from user interviews and from support conversations turned into feedback tickets, all analysed in Dovetail. Journaling, epicrises, and other clinical documentation came out as practitioners' biggest time sinks.</p>
-      <p>It was also clear that many users had already adopted external AI tools to speed up this part of their workflow: <a class="case-link" href="https://www.noteless.com/en" target="_blank" rel="noopener">Noteless</a>, <a class="case-link" href="https://www.notathuset.dk/" target="_blank" rel="noopener">Notathuset</a>, <a class="case-link" href="https://tandemhealth.ai/sv/" target="_blank" rel="noopener">Tandem</a>. Because those are standalone tools, every note meant copy-paste, manual stitching, and context switching to get the text into a patient management system that is legally compliant in their country.</p>
+      <h2 class="case-h" data-px="words">THEY ALREADY USED AI. JUST NOT OURS.</h2>
+      <p>Discovery was user interviews and support conversations, analysed in Dovetail, plus a look at competitors and at our own workflows. Journal notes, epicrises and other clinical documentation came out as the biggest time sink.</p>
+      <p>Many users had already found a fix of their own: external AI scribes like <a class="case-link" href="https://www.noteless.com/en" target="_blank" rel="noopener">Noteless</a>, <a class="case-link" href="https://www.notathuset.dk/" target="_blank" rel="noopener">Notathuset</a> and <a class="case-link" href="https://tandemhealth.ai/sv/" target="_blank" rel="noopener">Tandem</a>. But those are standalone tools, so every note meant copy-paste and context switching to get the text into a patient system that is legally compliant in their country.</p>
       <blockquote class="case-quote">We didn't need a better transcription tool. We needed no tool at all.</blockquote>
-      <p>The insight followed from that: we already ran the complete patient management system, including appointments, billing, and compliant storage of patient records. That made us the ones who could keep this integrated and seamless instead of one more tool to stitch in.</p>
-      <p>Before any screens, we mapped the whole day we were designing for: the morning review, the minutes before a patient walks in, the session itself, the note, and the signature. Laid out that way, documentation stopped looking like one task at the end of a session and became five moments the assistant had to fit between. This is the journey we landed on, and the rest of the work was designed against it.</p>
+      <p>And we already ran that patient system: appointments, billing, and compliant storage of records. So we were the ones who could make the tool disappear into it.</p>
+      <p>Before any screens, we mapped the whole day we were designing for. Laid out that way, documentation stopped looking like one task at the end of a session and became five moments the assistant had to fit between.</p>
       <figure class="case-figure">
         <!-- IMAGE: the therapist's day as one journey, the shape we landed on in discovery -->
         <div class="img-slot" data-slot="journey" style="--slot-ratio: 2600 / 819">
@@ -182,9 +191,10 @@
 
     <!-- THE APPROACH -->
     <section class="case-panel" id="approach" data-nav="THE APPROACH">
-      <h2 class="case-h">THE APPROACH</h2>
-      <p>We wanted to move fast, so we set a hard MVP deadline with an instant follow-up once we could see user sentiment and whether we could convert them. On top of that came legacy journal workflows we couldn't break, plus GDPR and consent requirements. So we cut a lot of good features our competitors had and our users had asked for, among them speaker diarization, custom templates, confidence highlighting, and patient-history context. We shipped embedded note generation with editable SOAP summaries first.</p>
-      <p>I designed it as both an embedded workflow inside the rest of our patient management system and a standalone version of the same engine, so the assistant could be sold on its own and grow into later features without rework.</p>
+      <h2 class="case-h" data-px="words">SIX WEEKS, SO WE CUT HARD</h2>
+      <p>We set a hard MVP deadline, with a follow-up planned for as soon as we could see whether people would use it and pay for it. On top of that came legacy journal workflows we couldn't break, plus GDPR and consent. So we cut good features that competitors had and users had asked for: speaker diarization, custom templates, confidence highlighting, patient-history context. First out was embedded note generation with editable SOAP summaries.</p>
+      <p>I designed it two ways at once: embedded in the rest of our patient system, and as a standalone version of the same engine, so it could be sold on its own and grow without rework.</p>
+      <p>We were a team of two. I did the research and the design and wrote the front end, next to one full-stack developer.</p>
 
       <figure class="case-figure case-figure--pair">
         <!-- IMAGE: the two halves of the MVP, side by side -->
@@ -204,12 +214,12 @@
 
     <!-- THE SOLUTION / USER JOURNEY -->
     <section class="case-panel" id="flow" data-nav="THE FLOW">
-      <h2 class="case-h">THE FLOW</h2>
+      <h2 class="case-h" data-px="words">FROM CALENDAR TO SIGNED NOTE</h2>
 
 
       <div class="case-step">
         <h3>START WHERE THE DAY STARTS</h3>
-        <p>From an appointment in the calendar the practitioner is one step from the AI Assistant, or they can start a session on the AI page themselves. No separate app, no copy-pasting, no context switching.</p>
+        <p>The assistant is one step from any appointment in the calendar, or you start a session from the AI page. No separate app, no copy-pasting.</p>
         <!-- IMAGE: starting a transcription session from the calendar/appointment -->
         <div class="img-slot" data-slot="step-1" style="--slot-ratio: 1600 / 883">
           <video src="assets/video/case-ai/clip-1.mp4" poster="assets/img/case-ai/clip-1-poster.jpg" muted loop playsinline preload="none"
@@ -220,7 +230,7 @@
 
       <div class="case-step">
         <h3>TRUST THROUGH VISIBILITY</h3>
-        <p>While the session runs, the UI shows exactly what is happening: recording state, transcription progress, and clear controls to pause or stop. Nothing happens silently to patient audio.</p>
+        <p>While the session runs, the UI shows exactly what is happening: recording state, transcription progress, pause and stop. Nothing happens silently to patient audio.</p>
         <!-- IMAGE: recording + transcription feedback states -->
         <div class="img-slot" data-slot="step-2" style="--slot-ratio: 1600 / 883">
           <video src="assets/video/case-ai/clip-2.mp4" poster="assets/img/case-ai/clip-2-poster.jpg" muted loop playsinline preload="none"
@@ -231,7 +241,7 @@
 
       <div class="case-step">
         <h3>A DRAFT, NOT A VERDICT</h3>
-        <p>When the session ends, the assistant drafts a structured SOAP note. It arrives as an editable draft the practitioner reviews, corrects, and approves. The clinician signs the note, not the model.</p>
+        <p>The session ends and a structured SOAP note arrives as an editable draft. The clinician signs the note, not the model.</p>
         <!-- IMAGE: generated SOAP note in review/edit mode -->
         <div class="img-slot" data-slot="step-3" style="--slot-ratio: 1600 / 883">
           <video src="assets/video/case-ai/clip-3.mp4" poster="assets/img/case-ai/clip-3-poster.jpg" muted loop playsinline preload="none"
@@ -242,7 +252,7 @@
 
       <div class="case-step">
         <h3>ONE SESSION, MANY ENTRIES</h3>
-        <p>The transcript stays available, so the same session can produce several journal entries without re-dictating anything. It is also what let us expand after the MVP to other document types, like an epicrisis: the summary of a completed treatment course, written for whoever referred the patient.</p>
+        <p>The transcript stays, so one session can produce several entries without re-dictating anything. It is also what let us add other documents after the MVP, like an epicrisis: the summary of a finished treatment course, written for whoever referred the patient.</p>
         <!-- IMAGE: creating a second document from the same transcript -->
         <div class="img-slot" data-slot="step-4" style="--slot-ratio: 1600 / 883">
           <video src="assets/video/case-ai/clip-4.mp4" poster="assets/img/case-ai/clip-4-poster.jpg" muted loop playsinline preload="none"
@@ -254,11 +264,11 @@
 
     <!-- DESIGN DECISIONS -->
     <section class="case-panel" id="decisions" data-nav="DECISIONS">
-      <h2 class="case-h">DESIGN DECISIONS</h2>
+      <h2 class="case-h" data-px="words">DESIGN DECISIONS</h2>
       <dl class="case-decisions">
         <div>
           <dt>All inside our product</dt>
-          <dd>Practitioners should never have to leave our product mid-session. Embedding the assistant where notes already live means nothing has to be copy-pasted: the note is created straight into the patient's journal.</dd>
+          <dd>Practitioners should never have to leave our product mid-session. The note is created straight into the patient's journal, so nothing has to be copy-pasted.</dd>
         </div>
         <div>
           <dt>Editable by default</dt>
@@ -266,39 +276,40 @@
         </div>
         <div>
           <dt>A page of its own, then back into the calendar</dt>
-          <dd>A session is more than a journal entry. It holds the transcript, the practitioner's own notes, appointment context, and several possible outputs, which is more than a journal editor can hold, so it got its own page. The follow-up moved that workspace into the calendar, where practitioners already spend their day, so nobody has to navigate to it.</dd>
+          <dd>A session holds the transcript, the practitioner's own notes, appointment context and several possible outputs. That is more than a journal editor can hold, so it got its own page. The follow-up moved that workspace into the calendar, where practitioners already spend their day.</dd>
         </div>
         <div>
           <dt>SOAP first</dt>
-          <dd>One familiar, structured format gave the MVP a shape every practitioner recognized, kept scope shippable in six weeks, and left custom templates as a natural next step.</dd>
+          <dd>One familiar format gave the MVP a shape every practitioner recognized, kept the scope shippable in six weeks, and left custom templates as the natural next step.</dd>
         </div>
       </dl>
     </section>
 
     <!-- IMPACT & RESULTS -->
     <section class="case-panel" id="impact" data-nav="IMPACT">
-      <h2 class="case-h">IMPACT</h2>
-      <ul class="case-metrics">
-        <li><strong>500+</strong><span>paying AI users, across brands and products</span></li>
-        <li><strong>1,600</strong><span>hours of AI use a day, across markets</span></li>
-        <li><strong>20 min</strong><span>saved per session, four to five hours a week</span></li>
-      </ul>
-      <blockquote class="case-quote"> If I forgot to put on the transcription, I'll cry because then I have to do much work.</blockquote>
-      <p>That was one psychologist on the twenty minutes the assistant gives back after every therapy session.</p>
+      <h2 class="case-h" data-px="words">500+ PAYING SUBSCRIPTIONS LATER</h2>
+      <p>The assistant now runs on 500+ paying subscriptions across brands and products, with around 1,600 hours of use a day. It gives back about twenty minutes after every session, which adds up to four or five hours a week.</p>
       <blockquote class="case-quote">Just buy it. Once you start using it, you won't want to work without it again.</blockquote>
-      <p>Another user called it life changing, saved ten minutes per consultation, and started recommending it to peers unprompted.</p>
+      <p>That is one user to their peers. Another called it life changing, saved ten minutes per consultation, and started recommending it unprompted.</p>
     </section>
 
     <!-- REFLECTION -->
     <section class="case-panel" id="reflection" data-nav="REFLECTION">
-      <h2 class="case-h">REFLECTION</h2>
-      <p>The need was real, and shipping fast proved it. But the first version was rushed and very limited: we launched before proper validation, and early feedback called out weak AI output and too many clicks to start a session, exactly what deeper research would have caught. The lesson I carry forward is that an MVP still has to be genuinely viable, not an unfinished product. And when the first version is simple, it is on us to manage expectations and show that improvements are coming.</p>
-      <p>Since then the assistant has outgrown its MVP: a standalone experience, dictation, an AI co-pilot for journaling, broader templates, handwritten note digitization, and more markets. Custom templates and deeper contextual assistance are next, currently paused for other priorities but expected to resume.</p>
+      <h2 class="case-h" data-px="words">AN MVP STILL HAS TO BE VIABLE</h2>
+      <p>The need was real, and shipping fast proved it. But the first version was rushed and very limited. We launched before proper validation, and early feedback called out weak AI output and too many clicks to start a session, exactly what deeper research would have caught. The lesson I carry forward: an MVP still has to be genuinely viable, not an unfinished product. And when the first version is simple, it is on us to manage expectations and show that improvements are coming.</p>
+      <p>Since then the assistant has outgrown its MVP: a standalone experience, dictation, an AI co-pilot for journaling, broader templates, handwritten note digitization, and more markets. Custom templates and deeper contextual assistance are next, paused for other priorities for now.</p>
     </section>
 
+    <!-- the page ends on the next project, not on a dead end -->
+    <a class="case-nextup" data-cursor="READ THE CASE" href="case-helfo-settlements.html">
+      <span class="label">NEXT · P-02</span>
+      <strong data-px="words">HELFO SETTLEMENTS</strong>
+      <span class="nextup-sub">Treat the patient. Then actually get paid for it.<span class="ico ico-arrow-right nextup-go" aria-hidden="true"></span></span>
+    </a>
+
     <nav class="case-panel case-next" aria-label="Case navigation">
-      <a href="work.html">← ALL PROJECTS</a>
-      <a href="mailto:filip.kockendal@gmail.com">GET IN TOUCH →</a>
+      <a href="index.html#work"><span class="ico ico-arrow-left" aria-hidden="true"></span>ALL PROJECTS</a>
+      <a href="mailto:filip.kockendal@gmail.com">GET IN TOUCH<span class="ico ico-mail" aria-hidden="true"></span></a>
     </nav>
   </main>
 </body>

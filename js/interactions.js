@@ -52,28 +52,30 @@
       dot.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) translate(-50%,-50%)';
     }
 
-    document.addEventListener('pointermove', function (ev) {
-      if (ev.pointerType && ev.pointerType !== 'mouse') return;
-      x = ev.clientX;
-      y = ev.clientY;
-      place();
-      if (!shown) { shown = true; dot.classList.add('is-live'); }
-      var near = ev.target.closest ? ev.target.closest('[data-cursor]') : null;
+    // what sits under the pointer decides the dot: a word, a link ring or
+    // the plain dot
+    function read(target) {
+      var near = target && target.closest ? target.closest('[data-cursor]') : null;
       // an element can name what it does; the dot grows into that word
       if (near) {
         var text = near.getAttribute('data-cursor');
-        // a caption that leaves the sheet says so. The arrow is appended here
-        // rather than written into every data-cursor so it can never drift
-        // from what the element actually does.
-        if (near.matches('a[target="_blank"]') || near.closest('a[target="_blank"]')) {
-          text += ' ↗';
-        }
+        // a caption that leaves the sheet says so, with the site's own
+        // pixel arrow (css: .ico). It is added here rather than written into
+        // every data-cursor so it can never drift from what the element
+        // actually does.
+        var away = !!(near.matches('a[target="_blank"]') || near.closest('a[target="_blank"]'));
+        var key = text + (away ? ' (away)' : '');
         // the pill needs a real size to grow towards - `width: auto` does not
         // animate - so the label's own box is measured and handed to CSS.
         // Only when the word changes, and with offsetWidth, which ignores the
         // scale the label enters on.
-        if (label.textContent !== text) {
+        if (label.getAttribute('data-key') !== key) {
+          label.setAttribute('data-key', key);
           label.textContent = text;
+          if (away) {
+            label.insertAdjacentHTML('beforeend',
+              '<span class="ico ico-external-link" aria-hidden="true"></span>');
+          }
           dot.style.setProperty('--label-w', label.offsetWidth + 'px');
           dot.style.setProperty('--label-h', label.offsetHeight + 'px');
         }
@@ -84,8 +86,27 @@
       // the word is left in place rather than cleared: it fades out with the
       // pill instead of vanishing the instant the pointer leaves
       dot.classList.remove('has-label');
-      dot.classList.toggle('is-link', !!(ev.target.closest && ev.target.closest(HIT)));
+      dot.classList.toggle('is-link', !!(target && target.closest && target.closest(HIT)));
+    }
+
+    document.addEventListener('pointermove', function (ev) {
+      if (ev.pointerType && ev.pointerType !== 'mouse') return;
+      x = ev.clientX;
+      y = ev.clientY;
+      place();
+      if (!shown) { shown = true; dot.classList.add('is-live'); }
+      read(ev.target);
     }, { passive: true });
+
+    // a click can change what sits under a pointer that does not move (the
+    // fun facts drawer opens over its own button), so look again once the
+    // page has answered, or the old word would stay until the next move
+    document.addEventListener('click', function () {
+      if (!shown) return;
+      requestAnimationFrame(function () {
+        read(document.elementFromPoint(x, y));
+      });
+    });
 
     document.addEventListener('pointerdown', function () { dot.classList.add('is-down'); });
     document.addEventListener('pointerup', function () { dot.classList.remove('is-down'); });
@@ -238,7 +259,7 @@
 
     /* cells sound only over bare artwork: a tile has its own voice, and
        hearing both at once just muddles them */
-    var WIPES = '.tile-link, .w-row, .ff-toggle';
+    var WIPES = '.tile-link, .cell-case, .ff-toggle';
 
     function hover(ev) {
       if (!ready(ev)) return;
@@ -424,15 +445,26 @@
     // every small chrome link, across page shells: the overlay pages'
     // wordmark/menu/contact cells, the case pages' header cells, and the art
     // page's plain site-head/site-foot
+    // (plus [data-px]: a title set big in the face, like the start page's
+    // bands; data-px="words" sets each word apart so a long title wraps,
+    // as a case study's does in its narrow column)
     var links = document.querySelectorAll(
       '.wordmark a, a.wordmark, [data-cell="menu"] a, [data-cell="contact"] a, ' +
-      '.site-head nav a, .site-foot nav a');
+      '.site-head nav a, .site-foot nav a, [data-px]');
     links.forEach(function (a) {
       var text = a.textContent.replace(/\s+/g, ' ').trim();
-      var svg = window.pixelWordSVG(text);
-      if (!svg) return; // a glyph the face lacks: the mono text stands
+      // the face is capitals only; a section title is written in sentence
+      // case so it still reads right without the face
+      var parts = a.getAttribute('data-px') === 'words' ? text.split(' ') : [text];
+      var svgs = parts.map(function (w) { return window.pixelWordSVG(w.toUpperCase()); });
+      // a glyph the face lacks anywhere: the plain text stands
+      if (!svgs.length || svgs.some(function (s) { return !s; })) return;
       a.textContent = '';
-      a.insertAdjacentHTML('beforeend', svg);
+      // words set apart share one wrapper, so a title that is a flex row
+      // (a case section's, with its index) wraps them as one line of text
+      a.insertAdjacentHTML('beforeend', parts.length > 1 || a.getAttribute('data-px') === 'words'
+        ? '<span class="px-words">' + svgs.join(' ') + '</span>'
+        : svgs.join(' '));
       // the SVG is decoration; the name stays real text for assistive tech
       var sr = document.createElement('span');
       sr.className = 'visually-hidden';

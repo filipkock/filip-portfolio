@@ -1,5 +1,5 @@
-/* case.js - case study pages: the living lattice runs fixed behind a
- * scrolling document. No lattice-pinned chrome here (cells are viewport
+/* case.js - the case study pages: the living lattice runs
+ * fixed behind a scrolling document. No lattice-pinned chrome here (cells are viewport
  * fixed, the document is not), so the bar and panels are plain HTML.
  * Mold transitions still work: the background canvas is full-viewport.
  */
@@ -22,6 +22,13 @@
     overlays[el.dataset.cell] = el;
   });
 
+  // see landOnHash(): land a #section once, unless the reader moved first
+  var hashLanded = false;
+  var readerScrolled = false;
+  ['wheel', 'touchstart', 'keydown'].forEach(function (t) {
+    window.addEventListener(t, function () { readerScrolled = true; }, { passive: true, once: true });
+  });
+
   // mirrors the engine's own sizing so spans can be whole lattice cells.
   // Same target as the other sheets: the chrome cells must not change size
   // when you move between pages.
@@ -39,13 +46,18 @@
   // reserved column, so scrolling text is always backed by the sheet instead
   // of floating over the drawing. Chrome takes the columns either side, which
   // is also why nothing can scroll underneath it.
-  var SIDE = 2; // lattice columns reserved for chrome on each side
+  // A case study keeps two columns a side: its channel is a reading measure.
+  var SIDE = 2;
 
   function columns(L) {
     var cols = L ? L.cols : predict().cols;
-    // a channel needs the two chrome columns plus at least two of its own
-    if (cols < SIDE * 2 + 2) return { channel: false, start: 0, span: cols, cols: cols };
-    return { channel: true, start: SIDE, span: cols - SIDE * 2, cols: cols };
+    var side = SIDE;
+    // a channel needs its chrome columns plus two of its own for the text
+    var span = cols - side * 2;
+    if (span < 2) {
+      return { channel: false, start: 0, span: cols, cols: cols, side: side };
+    }
+    return { channel: true, start: side, span: span, cols: cols, side: side };
   }
 
   function tileDefs() {
@@ -61,14 +73,17 @@
         id: 'channel', kind: 'text',
         spanFrac: { x0: C.start / C.cols, x1: (C.start + C.span) / C.cols, y0: 0, y1: 1 }
       });
-      // the index sits in the left chrome column, under the wordmark
-      defs.push({
-        id: 'index', kind: 'text',
-        spanFrac: {
-          x0: 0, x1: SIDE / C.cols,
-          y0: 1 / L.rows, y1: Math.min(L.rows, 3) / L.rows
-        }
-      });
+      // the index sits in the left chrome column, under the wordmark. A page
+      // without one leaves that column to the artwork.
+      if (overlays.index) {
+        defs.push({
+          id: 'index', kind: 'text',
+          spanFrac: {
+            x0: 0, x1: C.side / C.cols,
+            y0: 1 / L.rows, y1: Math.min(L.rows, 3) / L.rows
+          }
+        });
+      }
     }
     return defs;
   }
@@ -77,7 +92,9 @@
   try {
     sketch = window.createGridSketch(host, {
       mode: 'landing',
-      seed: 1101, // the project's own seed: same identity as its row thumb
+      // a page can name its own artwork (data-seed on the host); the case
+      // studies share one
+      seed: Number(host.dataset.seed) || 1101,
       tiles: tileDefs,
       touch: coarse,
       reducedMotion: reduced,
@@ -118,6 +135,9 @@
       el.style.height = '';
     });
     document.body.classList.add('tiles-ready');
+    // the index cell takes the height its list needs as soon as it is
+    // placed, not only after a resize (sizeIndex stops once they agree)
+    if (placed.index) sizeIndex();
     alignTries = 0;
     alignSoon();
   }
@@ -150,7 +170,26 @@
     root.setProperty('--doc-top', top + 'px');
     root.setProperty('--lat-ch', Math.round(L.ch) + 'px');
     document.body.classList.toggle('has-channel', C.channel);
+    // one-column chrome stacks its menu (CSS)
+    document.body.classList.toggle('side-narrow', C.channel && C.side === 1);
+    landOnHash();
     return true;
+  }
+
+  // arriving on a section (index.html#work from another page): the browser
+  // jumps before the column has its top padding, so the section lands short.
+  // Once the column is in place, land it again - unless the reader has
+  // already moved on their own. (The flags are declared at the top: the
+  // first alignment can run before this point in the file.)
+  function landOnHash() {
+    if (hashLanded) return;
+    hashLanded = true;
+    var id = window.location.hash.slice(1);
+    var target = id && document.getElementById(id);
+    if (!target) return;
+    requestAnimationFrame(function () {
+      if (!readerScrolled) target.scrollIntoView({ block: 'start' });
+    });
   }
 
   window.addEventListener('resize', function () {
@@ -293,7 +332,8 @@
   /* ---- section index: scroll-spy ------------------------------------ */
   (function buildIndex() {
     var host = document.getElementById('case-index');
-    var panels = Array.prototype.slice.call(document.querySelectorAll('.case-panel[data-nav]'));
+    // a case study names its panels; the start page names whole sections
+    var panels = Array.prototype.slice.call(document.querySelectorAll('.case-doc [data-nav]'));
     if (!host || panels.length < 2) return;
 
     var list = document.createElement('ol');
@@ -331,6 +371,12 @@
         if (top <= mark + 1) { best = i; bestDist = 0; }
         else if (bestDist > 0 && dist < bestDist) { bestDist = dist; best = i; }
       }
+      // a short last section never reaches the mark: at the very bottom of
+      // the page, it is the one being read
+      var doc = document.documentElement;
+      if (window.scrollY > 0 && window.scrollY + window.innerHeight >= doc.scrollHeight - 2) {
+        best = panels.length - 1;
+      }
       if (best !== current) {
         current = best;
         links.forEach(function (a, j) {
@@ -338,6 +384,14 @@
           if (j === best) a.setAttribute('aria-current', 'true');
           else a.removeAttribute('aria-current');
         });
+        // as a band along the foot (phones) the list scrolls sideways: keep
+        // the current stop in view. Only the list moves, never the page.
+        if (list.scrollWidth > list.clientWidth + 1) {
+          var a = links[best];
+          var left = list.scrollLeft + a.getBoundingClientRect().left -
+            list.getBoundingClientRect().left - (list.clientWidth - a.offsetWidth) / 2;
+          list.scrollTo({ left: Math.max(0, left), behavior: reduced ? 'auto' : 'smooth' });
+        }
       }
     }
 
@@ -353,12 +407,31 @@
     window.__caseIndex = { update: update }; // debug/test handle
   })();
 
-  // internal links exit through the mold, like the artwork sheets
-  document.querySelectorAll('a[href$=".html"]').forEach(function (a) {
+  // links to a spot on this page glide there (the index links do the same)
+  document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+    if (a.closest('#case-index')) return;
+    var target = document.getElementById(a.getAttribute('href').slice(1));
+    if (!target) return;
+    a.addEventListener('click', function (ev) {
+      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      ev.preventDefault();
+      target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    });
+  });
+
+  // internal links exit through the mold, like the artwork sheets: other
+  // pages, and sections of other pages (index.html#work)
+  document.querySelectorAll('a[href$=".html"], a[href*=".html#"]').forEach(function (a) {
     a.addEventListener('click', function (ev) {
       if (ev.defaultPrevented || ev.button !== 0 ||
           ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
-      if (a.getAttribute('aria-current') === 'page') { ev.preventDefault(); return; }
+      if (a.getAttribute('target') === '_blank') return;
+      if (a.getAttribute('aria-current') === 'page') {
+        // the wordmark on the page it names: back to the top instead
+        ev.preventDefault();
+        window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+        return;
+      }
       ev.preventDefault();
       document.body.classList.add('leaving');
       // the destination reads this and starts fully consumed, so the mold

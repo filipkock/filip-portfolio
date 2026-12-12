@@ -17,7 +17,19 @@
   --ink: #111111;
   --ink-head: #050505; /* headings press a step darker than ink */
   --ink-body: #3b3b3b; /* reading text, slightly lighter, still dark (9.9:1) */
-  --panel: #ffffff; /* content panels lift slightly off the field */
+  /* the site's sheet, on every page: bright, with soft greys. The cells
+     that hold words (the pitch, the cards, the bands, the year spine, the
+     doors, the bio, a case's sections) are a step darker than the paper,
+     the lattice is a dark grey rather than ink, and the frames round the
+     words a step darker than that, so the pages read soft while their words
+     still lead. js/grid-engine.js draws the artwork in the same three
+     (sheetTune). Text keeps its contrast on the panel: --ink-body 9.7:1,
+     --gray-3 5.8:1. Ink is for what is current, pressed or under the
+     pointer, never a resting block. */
+  --panel: #f0f0f0;
+  --line: #808080;
+  --frame: #444444;
+  --rule: #d6d6d6; /* a hairline inside a panel */
   --gray-0: #f0f0f0; /* lightest tint: badge fields */
   --gray-1: #e4e4e4;
   --gray-2: #9c9c9c;
@@ -28,6 +40,8 @@
      study's screenshots. Nothing else. */
   --accent: #d71921;
   --accent-wash: rgba(215, 25, 33, 0.14); /* --accent, laid over a screenshot */
+  --on-accent: #fafafa; /* words on the accent, whichever way the page runs */
+  --night: #111111; /* the page change's black, on every page */
 
   --hair: 1px;
   --space-1: 0.25rem;
@@ -48,6 +62,28 @@
   --text-xl: clamp(1.5rem, 3vw, 2.25rem);
   --track: 0.08em;
   --track-wide: 0.18em;
+}
+
+/* the start page can also be the negative of the rest of the site: ink
+   ground, soft white lines and words (a theme-dark class on <html>, which
+   js/landing.js tells the engine). Every rule written in paper and ink
+   flips with these; the few that mean "black" whatever the page use
+   --night. Text greys keep 4.5:1 on the ground: --gray-3 6.3:1,
+   --ink-body 9.6:1. --gray-2 is for marks and borders, not words. Every
+   cell there is the ground, read by its frame. */
+html.theme-dark {
+  color-scheme: dark;
+  --panel: var(--paper);
+  --frame: var(--ink);
+  --rule: var(--gray-1);
+  --paper: #111111;
+  --ink: #e6e6e6;
+  --ink-head: #fafafa;
+  --ink-body: #b9b9b9;
+  --gray-0: #1b1b1b;
+  --gray-1: #2c2c2c;
+  --gray-2: #6c6c6c;
+  --gray-3: #959595;
 }
 
 /* 2. reset + base ------------------------------------------------------- */
@@ -181,6 +217,135 @@ html {
   padding-inline: var(--space-4);
 }
 
+/* icons: Pixelarticons by Gerrit Halfmann (MIT, the license sits in
+   assets/icons/pixelarticons). They are drawn on square dots like the
+   pixel face, so they belong with the dot-matrix words. An icon is a 12px
+   mask: one of its dots on one CSS pixel, two device pixels on a retina
+   screen, so the edges stay crisp. Beside a label it is grey, a hint that
+   never competes with the words; in a link or a button it takes the
+   words' colour and moves with them. Icons only decorate: the words beside
+   them say everything, so the markup hides each one from screen readers. */
+.ico {
+  display: inline-block;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  vertical-align: -0.25em; /* centres on the capitals of the mono labels */
+  background-color: var(--gray-2);
+  -webkit-mask: no-repeat center / 12px 12px;
+  mask: no-repeat center / 12px 12px;
+}
+
+/* in a way in, the icon is the words' own colour */
+.case-go .ico,
+.cell-links .ico,
+.home-btn .ico,
+.case-next .ico,
+.nextup-sub .ico,
+.ff-bar .ico,
+.cursor-label .ico {
+  background-color: currentColor;
+}
+
+/* before a label (a card's kicker, a case's facts, the basics on About) */
+.case-kicker .ico,
+.case-facts dt .ico,
+.bio-basics .ico {
+  margin-right: 0.6em;
+}
+
+.ico-arrow-right {
+  -webkit-mask-image: url("../assets/icons/pixelarticons/arrow-right.svg");
+  mask-image: url("../assets/icons/pixelarticons/arrow-right.svg");
+}
+
+.ico-arrow-left {
+  -webkit-mask-image: url("../assets/icons/pixelarticons/arrow-left.svg");
+  mask-image: url("../assets/icons/pixelarticons/arrow-left.svg");
+}
+
+.ico-arrow-down {
+  -webkit-mask-image: url("../assets/icons/pixelarticons/arrow-down.svg");
+  mask-image: url("../assets/icons/pixelarticons/arrow-down.svg");
+}
+
+.ico-external-link {
+  -webkit-mask-image: url("../assets/icons/pixelarticons/external-link.svg");
+  mask-image: url("../assets/icons/pixelarticons/external-link.svg");
+}
+
+.ico-mail {
+  -webkit-mask-image: url("../assets/icons/pixelarticons/mail.svg");
+  mask-image: url("../assets/icons/pixelarticons/mail.svg");
+}
+
+.ico-map-pin {
+  -webkit-mask-image: url("../assets/icons/pixelarticons/map-pin.svg");
+  mask-image: url("../assets/icons/pixelarticons/map-pin.svg");
+}
+
+.ico-monitor {
+  -webkit-mask-image: url("../assets/icons/pixelarticons/monitor.svg");
+  mask-image: url("../assets/icons/pixelarticons/monitor.svg");
+}
+
+.ico-smartphone {
+  -webkit-mask-image: url("../assets/icons/pixelarticons/smartphone.svg");
+  mask-image: url("../assets/icons/pixelarticons/smartphone.svg");
+}
+
+.ico-users {
+  -webkit-mask-image: url("../assets/icons/pixelarticons/users.svg");
+  mask-image: url("../assets/icons/pixelarticons/users.svg");
+}
+
+.ico-user {
+  -webkit-mask-image: url("../assets/icons/pixelarticons/user.svg");
+  mask-image: url("../assets/icons/pixelarticons/user.svg");
+}
+
+.ico-calendar {
+  -webkit-mask-image: url("../assets/icons/pixelarticons/calendar.svg");
+  mask-image: url("../assets/icons/pixelarticons/calendar.svg");
+}
+
+.ico-grid-2x2-2 {
+  -webkit-mask-image: url("../assets/icons/pixelarticons/grid-2x2-2.svg");
+  mask-image: url("../assets/icons/pixelarticons/grid-2x2-2.svg");
+}
+
+.ico-sparkle {
+  -webkit-mask-image: url("../assets/icons/pixelarticons/sparkle.svg");
+  mask-image: url("../assets/icons/pixelarticons/sparkle.svg");
+}
+
+.ico-reload {
+  -webkit-mask-image: url("../assets/icons/pixelarticons/reload.svg");
+  mask-image: url("../assets/icons/pixelarticons/reload.svg");
+}
+
+.ico-briefcase {
+  -webkit-mask-image: url("../assets/icons/pixelarticons/briefcase.svg");
+  mask-image: url("../assets/icons/pixelarticons/briefcase.svg");
+}
+
+.ico-close {
+  -webkit-mask-image: url("../assets/icons/pixelarticons/close.svg");
+  mask-image: url("../assets/icons/pixelarticons/close.svg");
+}
+
+.ico-message {
+  -webkit-mask-image: url("../assets/icons/pixelarticons/message.svg");
+  mask-image: url("../assets/icons/pixelarticons/message.svg");
+}
+
+@media (forced-colors: active) {
+  .ico {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+}
+
 /* 4. chrome (subpages) --------------------------------------------------- */
 .site-head {
   font-family: var(--font-mono);
@@ -188,7 +353,7 @@ html {
   align-items: stretch;
   justify-content: space-between;
   min-height: var(--head-h);
-  border-bottom: var(--hair) solid var(--ink);
+  border-bottom: var(--hair) solid var(--frame);
   padding-inline: var(--space-4);
 }
 
@@ -233,7 +398,7 @@ html {
 
 .head-strip {
   height: var(--strip-h);
-  border-bottom: var(--hair) solid var(--ink);
+  border-bottom: var(--hair) solid var(--frame);
   overflow: hidden;
 }
 
@@ -249,7 +414,7 @@ html {
   justify-content: space-between;
   gap: var(--space-3);
   margin-top: var(--space-6);
-  border-top: var(--hair) solid var(--ink);
+  border-top: var(--hair) solid var(--frame);
   padding: var(--space-3) var(--space-4);
   font-size: var(--text-xs);
   letter-spacing: var(--track-wide);
@@ -277,8 +442,8 @@ html {
 .hairline-grid {
   display: grid;
   gap: var(--hair);
-  background: var(--ink);
-  border: var(--hair) solid var(--ink);
+  background: var(--frame);
+  border: var(--hair) solid var(--frame);
 }
 
 .hairline-grid > * {
@@ -331,7 +496,7 @@ body.stage-scroll .stage {
   pointer-events: auto;
   cursor: pointer;
   text-decoration: none;
-  color: var(--paper);
+  color: var(--ink);
   font-size: var(--text-l);
   letter-spacing: var(--track-wide);
   text-transform: uppercase;
@@ -363,8 +528,9 @@ html.js body.tiles-ready .tile-link .tl-b {
   white-space: nowrap;
 }
 
-/* focus ring: dashed hairline; focus also flips the tile to paper (the
-   engine wipe), so the ring is drawn in ink to sit on the light cell */
+/* focus ring: dashed hairline inside the frame. A tile under focus keeps
+   its light panel and its frame runs red (the engine answers like a card),
+   so the ring is drawn in ink to sit on the light cell */
 .tile-link::after {
   content: "";
   position: absolute;
@@ -377,8 +543,9 @@ html.js body.tiles-ready .tile-link .tl-b {
   outline: none;
 }
 
+/* the focused tile is light on every page, so its ring is the fixed black */
 .tile-link:focus-visible::after {
-  border-color: var(--ink);
+  border-color: var(--night);
 }
 
 /* wordmark + contact live in reserved lattice cells (kind: 'text') */
@@ -419,7 +586,6 @@ html.js body.tiles-ready .grid-cell-overlay.is-placed {
    anything left visible would float above the transition. */
 body.leaving .tile-nav,
 body.leaving .grid-cell-overlay,
-body.leaving .hover-img,
 body.leaving .case-cell,
 body.leaving .case-doc {
   visibility: hidden !important;
@@ -428,12 +594,11 @@ body.leaving .case-doc {
 /* page arrival: the sheet starts fully consumed (black), chrome stays
    hidden until the engine has retreated the mold (onArrived) */
 html.arriving body {
-  background: var(--ink);
+  background: var(--night);
 }
 
 html.arriving .tile-nav,
 html.arriving .grid-cell-overlay,
-html.arriving .hover-img,
 html.arriving .case-cell,
 html.arriving .case-doc {
   visibility: hidden !important;
@@ -485,7 +650,8 @@ html.arriving .case-doc {
 
 [data-cell="contact"] a:hover,
 [data-cell="menu"] a:hover,
-[data-cell="menu"] a[aria-current="page"] {
+[data-cell="menu"] a[aria-current="page"],
+[data-cell="menu"] a[aria-current="location"] {
   background: var(--ink);
   color: var(--paper);
 }
@@ -501,118 +667,91 @@ html.arriving .case-doc {
   vertical-align: -0.05em;
 }
 
-/* hover-images easter egg host (enabled by listing images in landing.js) */
-.hover-img {
+/* 6a2. case shots: the picture inside each case cell on the start page.
+   js/work.js mounts a live page, a clip or a still into it.
+
+   The shot: 4:3 always, the ratio the hero pages are built at, on the
+   page's own ground (--shot-bg) so nothing flashes while it unpacks */
+.work-shot {
+  position: relative;
+  isolation: isolate; /* the reveal blends with the shot and nothing behind it */
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--shot-bg, var(--paper));
+  border-bottom: var(--hair) solid var(--ink);
+}
+
+/* the start page is black, white and grey: every picture in its cards (the
+   live pages, the clips, the stills, the photo) shows without its colour,
+   so the products read as part of the sheet and the red of the pointer and
+   the frames stays its one colour. The case pages keep their colour. */
+.page-home .work-shot {
+  filter: grayscale(1);
+}
+
+/* ...except the one part that moves in a live page (data-embed-accent:
+   the Recording badge, the settlement's status, the dot round the loop),
+   so the eye goes where the action is. A veil inside the page greys the
+   rest (js/work.js); until it is in place the whole shot stays grey. */
+.page-home .work-shot.is-accented {
+  filter: none;
+}
+
+.work-shot img,
+.work-shot .work-clip {
   position: absolute;
-  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* a still is a glance, not a document figure: it fills the frame and crops,
+   and --shot-pos says which part of it the crop keeps */
+.work-shot img {
+  object-fit: cover;
+  object-position: var(--shot-pos, 50% 50%);
+}
+
+/* the clips are shown whole instead: a cropped animation reads as broken,
+   with shapes leaving the frame on every side. They are cut to 4:3 on their
+   own paper ground, so whole and filled are the same thing. */
+.work-shot .work-clip {
+  object-fit: contain;
+  background: var(--paper);
+}
+
+/* a clip that is texture rather than a story (the side quests' noise) fills
+   the frame instead, on its own ground: nothing in it can be cut off */
+.work-shot--fill .work-clip {
+  object-fit: cover;
+  background: var(--shot-bg, var(--ink));
+}
+
+/* the reveal is black ink on paper, multiplied onto the shot: paper leaves
+   the picture as it is and ink covers it, so the clip needs no alpha channel
+   and can end, on bare paper, without a visible cut */
+.work-shot .work-reveal {
+  background: none;
+  mix-blend-mode: multiply;
+}
+
+.work-shot .work-reveal[hidden] {
+  display: none;
+}
+
+/* a live page as the shot: laid out at its own size, scaled to the frame by
+   js/work.js. Decorative, so it takes neither the pointer nor the tab order
+   and the case cell around it stays one link. */
+.work-embed {
+  position: absolute;
   top: 0;
   left: 0;
-  display: none;
-  background-size: cover;
-  background-position: center;
+  border: 0;
+  transform-origin: 0 0;
   pointer-events: none;
 }
 
-.hover-img.is-visible {
-  display: block;
-}
-
-/* 6a2. work page: index + preview living inside the artwork ------------- */
-.cell-list {
-  /* stay clear of the panel's canvas-drawn hairline: without this inset the
-     white rows paint straight over the border */
-  padding: 1px;
-  pointer-events: auto; /* the list scrolls internally if it outgrows its cell */
-  overflow-y: auto;
-}
-
-/* the cell is a flex column: without this a list taller than its cell
-   SHRINKS every row (clipping titles mid-line) instead of scrolling */
-.cell-list > * {
-  flex-shrink: 0;
-}
-
-/* row = a lattice cell that flips sign on hover, like the landing tiles.
-   The ::before ink wipe sweeps in; text is white under mix-blend difference,
-   so every glyph pixel inverts exactly as the edge passes it. */
-.w-row {
-  position: relative;
-  overflow: hidden;
-  display: grid;
-  grid-template-columns: 4.5rem 1fr auto;
-  align-items: baseline;
-  gap: var(--space-3);
-  padding: var(--space-3);
-  border-bottom: var(--hair) solid var(--ink);
-  text-decoration: none;
-  cursor: pointer; /* ask rows are divs, and every row is an action */
-  /* the overlay is a stacking context, so difference-blended text needs an
-     in-context backdrop: the row owns its fill (panel white, no seam) */
-  background: var(--panel);
-}
-
-.w-row::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--ink);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 140ms cubic-bezier(0.33, 1, 0.68, 1);
-}
-
-.w-row:hover::before,
-.w-row.is-current::before,
-.w-row:focus-visible::before {
-  transform: scaleX(1);
-}
-
-.w-row > * {
-  position: relative;
-  z-index: 1;
-  mix-blend-mode: difference;
-  color: #fff; /* difference: reads ink on paper, paper on ink */
-}
-
-.w-row .idx,
-.w-row .year {
-  color: var(--gray-2); /* difference keeps this gray in both polarities */
-}
-
-.w-row h2 {
-  font-size: var(--text-m);
-}
-
-.w-row .year {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  letter-spacing: var(--track-wide);
-}
-
-.w-row:focus-visible {
-  outline: none;
-}
-
-/* a project with no case page of its own still reads as one line in the list,
-   exactly like the rest: the preview pane tells it on a wide screen, and on a
-   narrow one tapping the row raises the toast, which carries the same sentence
-   and the same mail link. The note under the title is the stand-in for both,
-   so it appears only where neither can run: without JS, or on a failed engine
-   (work.js bails before it wires the toast). */
-.w-row--ask .w-note {
-  display: none;
-  grid-column: 2 / -1;
-  margin-top: var(--space-2);
-  font-size: var(--text-s);
-}
-
-html:not(.js) .w-row--ask .w-note,
-html.engine-failed .w-row--ask .w-note {
-  display: block;
-}
-
-/* badges: small mono chips on a gray field with an ink rule. Tags and the
-   WIP mark share the one design. */
+/* badges: small mono chips on a gray field with an ink rule */
 .badge {
   display: inline-block;
   padding: 2px var(--space-2);
@@ -627,260 +766,517 @@ html.engine-failed .w-row--ask .w-note {
   white-space: nowrap;
 }
 
-.w-badge {
-  margin-left: var(--space-2);
+/* 6a3. start page: one artwork sheet that scrolls -------------------------
+   The old landing's sheet, grown several screens tall. js/landing.js
+   composes every piece of the page as a lattice cell (the pitch, two
+   full-width ink dividers, one card per case, three cards for the rest of
+   me, the links at the foot), sizes the sheet in rows to fit and hands the
+   engine the row count; the art fills every cell between them and scrolls
+   with the page. So the cells below are styled as cells: a frame the canvas
+   draws, padding inside it, and type sized from the cell rather than the
+   window. */
+html.sheet {
+  /* the sheet's width must not jump when its height first appears */
+  scrollbar-gutter: stable;
 }
 
-/* inside a work row every pixel goes through the difference blend, so the
-   chip is painted in blend space: #0f renders as gray-0 on a paper row,
-   #fff as ink, and both invert with the row's hover wipe */
-.w-row .w-badge {
-  background: #0f0f0f;
-  border-color: #fff;
-  color: #fff;
+/* the old landing locked the page to one screen; this one scrolls as one
+   document, and JS gives the stage its exact height in px */
+.page-home {
+  overflow: visible;
 }
 
-html:not(.js) .w-row .w-badge,
-html.engine-failed .w-row .w-badge {
-  background: var(--gray-0);
-  border-color: var(--ink);
-  color: var(--ink);
+html.js .page-home .stage {
+  position: relative;
+  inset: auto;
 }
 
-.w-row--ask .w-ask {
-  display: block;
-  width: max-content;
-  max-width: 100%;
-  margin-top: var(--space-2);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  letter-spacing: var(--track-wide);
-  text-transform: uppercase;
-  text-decoration: underline;
-  text-underline-offset: 2px;
+/* a cell waiting for its first placement waits out of view, so js/work.js
+   does not take every case as "near the screen" and unpack them all */
+html.js .page-home [data-cell]:not(.is-placed) {
+  transform: translateY(-300vh);
 }
 
-/* the index is not finished and says so, in a row's rhythm but without a
-   row's ink wipe: nothing here to open */
-.w-more {
-  padding: var(--space-3);
-  background: var(--panel);
-  font-family: var(--font-mono);
-  color: var(--gray-2);
+/* content cells keep their text selectable (the pointer ripple is read at
+   window level, so the art still answers under them) */
+.page-home .cell-hero,
+.page-home .cell-case,
+.page-home .cell-wip,
+.page-home .cell-job,
+.page-home .cell-door,
+.page-home [data-cell="contact"] {
+  pointer-events: auto;
 }
 
-/* toast: one line of status in an ink tile, low on the sheet. It appears
-   with the same two-frame step as everything else and leaves on its own. */
-.toast {
+/* the menu in a single lattice column: the links stack down its right edge */
+.page-home [data-cell="menu"].is-narrow nav {
+  flex-direction: column;
+  align-items: flex-end;
+  /* outweighs the links' negative hit-area margins, or they overlap */
+  gap: var(--space-4);
+}
+
+/* the menu, docked: once its corner has scrolled away it comes down from
+   the top of the window as a small framed strip, the links in a row and
+   the section on screen inked in (js/landing.js). It goes back into its
+   corner before the corner is on screen again. */
+.page-home [data-cell="menu"].is-docked {
   position: fixed;
-  left: 50%;
-  bottom: var(--space-5);
-  transform: translateX(-50%);
-  z-index: 9998;
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-3);
-  max-width: min(92vw, 36rem);
+  top: var(--space-3);
+  right: var(--space-3);
+  left: auto;
+  z-index: 20;
+  width: auto !important;
+  height: auto !important;
+  transform: none !important;
   padding: var(--space-2) var(--space-3);
-  background: var(--ink);
-  color: var(--paper);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  letter-spacing: var(--track-wide);
-  text-transform: uppercase;
-  visibility: hidden;
+  background: var(--paper);
+  border: var(--hair) solid var(--frame);
+  pointer-events: auto;
+  animation: menu-dock 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.toast.is-live {
-  visibility: visible;
-  animation: boot 200ms steps(2, end) both;
+.page-home [data-cell="menu"].is-docked nav {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-4);
 }
 
-.toast a {
-  color: var(--paper);
-  text-decoration: underline;
-  text-underline-offset: 2px;
+@keyframes menu-dock {
+  from {
+    translate: 0 calc(-100% - var(--space-3));
+  }
+}
+
+/* a phone: a bar across the top, the links spread along it */
+@media (max-width: 699px) {
+  .page-home [data-cell="menu"].is-docked {
+    top: var(--space-2);
+    right: var(--space-2);
+    left: var(--space-2);
+  }
+
+  /* the corner cell keeps its links to the right; the bar spreads them */
+  .page-home [data-cell="menu"].is-docked nav {
+    flex: 1 1 auto;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+}
+
+/* the dividers are headings: the canvas draws their words in the pixel
+   face, the spans keep them for screen readers and for a page without JS */
+html.js body.tiles-ready .cell-label .tl-a,
+html.js body.tiles-ready .cell-label .tl-b {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
   white-space: nowrap;
 }
 
-.toast a:hover,
-.toast a:focus-visible {
+/* doors leave with the rest of the chrome, and wait while the page arrives */
+body.leaving .tile-link,
+html.arriving .tile-link {
+  visibility: hidden !important;
+}
+
+/* hello: one sentence on the panel grey, standing in the middle of the
+   first screen like a title card, and one way on: down to the work. With
+   the engine running, the canvas fills the cell and draws the headline as
+   a dot-matrix display in the box js/landing.js gives the h1; the h1's own
+   words stay, transparent, for screen readers. Written in the page's own
+   paper and ink, so the dark sheet turns it over too. */
+.cell-hero {
+  container-type: inline-size;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  color: var(--ink);
+  text-align: center;
+}
+
+/* the headline as type: what shows without the engine, or if the display
+   could not be drawn */
+.hero-title {
+  font-size: clamp(2rem, 8.6cqi, 4.5rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-transform: none;
+  color: var(--ink-head);
+  text-wrap: balance;
+}
+
+/* the display's box: js/landing.js sets its width and height in whole
+   dots; the words inside it are only for screen readers and copying */
+.page-home .cell-hero.has-led .hero-title {
+  overflow: hidden;
+  color: transparent;
+}
+
+.hero-cta {
+  display: flex;
+  justify-content: center;
+}
+
+/* the one way on: a hairline on the panel, in the small mono of the
+   labels. Under the pointer or the keyboard it turns over to ink, the way
+   the door at the end of the timeline does */
+.home-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: var(--hair) solid var(--ink);
+  /* a button is a white box in a hairline frame on every page (the
+     switches, the fun facts steps), inked in under the pointer */
   background: var(--paper);
   color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--track-wide);
+  text-transform: uppercase;
   text-decoration: none;
+  gap: var(--space-2);
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.home-btn .ico {
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.home-btn:hover .ico,
+.home-btn:focus-visible .ico {
+  transform: translateY(3px);
+}
+
+.home-btn:hover,
+.home-btn:focus-visible {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.home-btn:focus-visible {
+  outline: var(--hair) solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* a case study is one cell: its number, its picture and its words share a
+   frame. The picture sits inside the padding like a figure on a page, so
+   it reads as part of the description, not as a separate block above it.
+   The three cards for the rest of me (.cell-more) are built the same way.
+   Under the pointer the canvas runs the frame red (engine tile hover) and
+   the way in answers: a line draws under its words, the arrow steps on. */
+.cell-case {
+  container-type: inline-size;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  color: inherit;
+  text-decoration: none;
+}
+
+.cell-case:focus-visible {
   outline: none;
 }
 
-.w-row::after {
+/* dashed focus ring inside the frame, the tile-link recipe */
+.cell-case::after {
   content: "";
   position: absolute;
   inset: 5px;
-  z-index: 2;
   border: var(--hair) dashed transparent;
   pointer-events: none;
 }
 
-.w-row:focus-visible::after {
-  border-color: var(--paper);
+.cell-case:focus-visible::after {
+  border-color: var(--ink);
 }
 
-.cell-preview {
-  padding: 1px; /* same inset: keep the hairline visible */
-}
-
-/* the thumb stacks three layers for one project: its shot, the generative
-   card that stands in when there is no shot yet, and the reveal clip that
-   plays over the shot the first time it is previewed. Only one of the first
-   two is ever mounted, so they never fight; the clip sits above both. */
-.cell-preview .pv-thumb {
-  position: relative;
-  overflow: hidden;
-  /* 4:3 always, so every embed is framed against one known ratio instead of a
-     box that reshapes with the window. sizeThumb() in js/work.js writes the
-     real pixel size, fitting the cell on both axes and landing the edges on
-     whole device pixels; it sizes the box inside this border, so the ratio it
-     writes is truer than the one here. These values hold until it runs.
-     Centred, since it is often narrower than the cell. */
-  aspect-ratio: 4 / 3;
+.cell-case .work-shot {
   flex: none;
-  align-self: center;
-  width: 100%;
-  border-bottom: var(--hair) solid var(--ink);
+  border: var(--hair) solid var(--ink);
 }
 
-.cell-preview .pv-card,
-.cell-preview .pv-hero,
-.cell-preview .pv-hero-clip,
-.cell-preview .pv-reveal {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+.case-kicker,
+.case-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--track-wide);
+  line-height: 1.5;
+  text-transform: uppercase;
 }
 
-/* a live page as the shot: the frame lays the page out at its own size and
-   js/work.js scales the region worth showing to the cell. Decorative, so it
-   takes neither the pointer nor the tab order. */
-.cell-preview .pv-embed {
-  position: absolute;
-  top: 0;
-  left: 0;
-  border: 0;
-  transform-origin: 0 0;
-  pointer-events: none;
+.case-kicker {
+  color: var(--gray-3);
 }
 
-/* a page that sizes itself is simply given the frame: no scaling, so it is
-   pixel-exact at every breakpoint the lattice hands it */
-.cell-preview .pv-embed--fluid {
-  width: 100%;
-  height: 100%;
+/* the type has three voices, each with one job: the pixel face for the big
+   things (the headline, the bands, years and results), the sans for what is
+   read (a title is a name in sentence case, then a line of body), the mono
+   for the small labels round them (kicker, foot, captions, buttons) */
+.case-title {
+  margin-top: var(--space-2);
+  font-size: clamp(1.125rem, 6.5cqi, 1.375rem);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  text-wrap: balance;
+  color: var(--ink-head);
 }
 
-/* a still is a glance, not a document figure: it fills the cell and crops,
-   where a case study's .img-slot would letterbox it whole */
-.cell-preview .pv-hero {
-  object-fit: cover;
-  background: var(--panel);
+.case-desc {
+  font-size: var(--text-m);
+  line-height: 1.6;
+  color: var(--ink-body);
 }
 
-/* the clips are shown whole instead. A cropped screenshot still reads as a
-   screenshot; a cropped animation reads as broken, with shapes leaving the
-   cell on every side. Both of Poka's clips are padded to the cell's ratio on
-   their own paper ground, so whole and filled are the same thing here, and a
-   clip of any other shape simply letterboxes onto matching paper. */
-.cell-preview .pv-hero-clip,
-.cell-preview .pv-reveal {
-  object-fit: contain;
-  background: var(--paper);
-}
-
-/* a column: the identity sits at the top and the reference link and tags at
-   the foot, both always in view. Only the description gives way when the
-   cell is short, so nothing that names or links the project is ever lost
-   below a fold with no scrollbar to announce it. */
-.cell-preview .pv-info {
-  flex: 1;
-  min-height: 0;
+/* the result comes right after the words; the foot holds the bottom of
+   the frame, so every card ends the same way however many rows it got */
+.case-result {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  /* the description giving way is the first answer to a short cell; this is
-     the last one. Once even the shrunk column does not fit, the panel
-     scrolls rather than clipping the link and tags out of reach. */
-  overflow-y: auto;
-  padding: var(--space-3);
+  gap: var(--space-1);
+  padding-top: var(--space-2);
 }
 
-.cell-preview .pv-info h2 {
-  display: inline;
-  font-size: var(--text-m);
+.case-result strong {
+  font-size: 2rem;
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
 }
 
-/* shrink-and-scroll, never grow: a short description stays with its title
-   instead of stretching the column to push the tags down */
-.cell-preview .pv-info .desc {
-  flex: 0 1 auto;
-  /* two whole lines before it starts scrolling. Without a floor the flex
-     shrink can land the box on a fraction of a line and slice the last one
-     through the middle, which reads as broken text rather than as more of
-     it; the panel above scrolls when even two lines will not fit. The
-     leading is named here so the floor cannot drift from the line it counts. */
-  --desc-leading: 1.55;
-  line-height: var(--desc-leading);
-  min-height: calc(2 * var(--desc-leading) * var(--text-s));
-  overflow-y: auto;
-  margin-top: var(--space-2);
-  font-size: var(--text-s);
+/* with the engine running, the number is a dot-matrix display the canvas
+   draws in this box: nine dots tall at 5px (js/landing.js reads the dot size
+   back from the height). The text stays, transparent, for screen readers
+   and copying; it shows as type wherever the display could not be drawn. */
+html.js:not(.engine-failed) .page-home .case-result strong {
+  height: calc(9 * 5px);
 }
 
-/* when one of these panes does scroll, its bar is ink on nothing rather than
-   the platform's grey. Left as an overlay bar deliberately: it costs the
-   layout no gutter, and the lattice is drawn to the pixel.
-   (Chrome honours these standard properties and ignores ::-webkit-scrollbar
-   whenever they are set, so there is no point pairing them with one.) */
-.cell-list,
-.cell-preview .pv-info,
-.cell-preview .pv-info .desc {
-  scrollbar-width: thin;
-  scrollbar-color: var(--ink) transparent;
+.page-home .cell-case.has-led .case-result strong {
+  color: transparent;
 }
 
-/* a reference out of the sheet: plain text, underlined, inverting under the
-   pointer like every other link on the site */
-/* an explicit display would beat the hidden attribute's own display:none,
-   and a project with no reference would keep showing the last one's */
-.cell-preview .pv-info .pv-link[hidden] {
-  display: none;
+.case-result span {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--track-wide);
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--ink-body);
 }
 
-.cell-preview .pv-info .pv-link {
+.case-foot {
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: var(--hair) solid var(--rule, var(--gray-1));
+  color: var(--gray-3);
+}
+
+/* the space between the words and the foot never closes right up */
+.case-result,
+.hi-mail {
+  margin-bottom: var(--space-2);
+}
+
+/* the way in: ink at rest, so it reads as the card's action even where
+   nothing hovers (a phone). The whole card is the link, so the action does
+   not light up like a button of its own: its words underline from the
+   left and the arrow steps forward, while the frame runs red. It always
+   sits at the foot's right end: beside the role, on its own line when a
+   narrow card wraps the foot, and in a foot that has nothing else to say */
+.case-go {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.go-label {
+  padding-bottom: 2px;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.go-arrow {
   display: inline-block;
+  margin-left: 0.6em;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.cell-case:hover .go-label,
+.cell-case:focus-visible .go-label {
+  background-size: 100% 1px;
+}
+
+.cell-case:hover .go-arrow,
+.cell-case:focus-visible .go-arrow {
+  transform: translateX(0.5em);
+}
+
+/* "Say hi": a dot panel for a picture, drawn by the canvas inside this
+   frame (js/landing.js measures it), and the address in big type. The whole
+   card is the mail link. */
+.hi-led {
   flex: none;
-  margin-top: var(--space-2);
+  aspect-ratio: 4 / 3;
+  border: var(--hair) solid var(--ink);
+}
+
+/* like a case's result, the address follows the words, in the titles'
+   sans, and the foot holds the bottom of the card */
+.hi-mail {
+  padding-top: var(--space-2);
+  font-size: clamp(1rem, 6.4cqi, 1.375rem);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--ink-head);
+  overflow-wrap: anywhere;
+}
+
+/* the work in progress: a quieter cell than the four cases, no picture,
+   no number. The words cells below it hold their content together in the middle of
+   the rows it got, so a spare half row reads as margin, not as a hole. */
+.cell-wip {
+  container-type: inline-size;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+
+.cell-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  padding-top: var(--space-2);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   letter-spacing: var(--track-wide);
   text-transform: uppercase;
-  text-underline-offset: 2px;
 }
 
-.cell-preview .pv-info .pv-link:hover,
-.cell-preview .pv-info .pv-link:focus-visible {
-  background: var(--ink);
-  color: var(--paper);
+/* links inside a cell answer like a card's way in: a line draws under
+   their words */
+.cell-links a {
+  padding-bottom: 2px;
+  color: var(--ink);
   text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.cell-links a:hover,
+.cell-links a:focus-visible {
+  background-size: 100% 1px;
+}
+
+.cell-links .ico {
+  margin-left: 0.6em;
+}
+
+/* the short CV: a list whose items are lattice cells, so the list itself
+   takes no room. A job reads like a quiet case: where, what, one line.
+   The years stand on the ink spine beside it (the canvas), so on a big
+   sheet the cell's own copy of them is only for screen readers; a phone's
+   spine is too narrow for them, so there they show, top right. */
+.cv-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cell-job {
+  container-type: inline-size;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+
+.cell-job .case-title {
+  margin-top: 0;
+}
+
+html.js body.tiles-ready .stage:not(.sheet-phone) .job-when {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* the door to the whole CV: a cell the canvas draws, its words in the
+   pixel face. It works like a card: under the pointer or focus the panel
+   stays and red runs round its frame (js/landing.js), and focus adds the
+   cards' dashed ink ring inside the frame. With no canvas the ring takes
+   the words' colour */
+.cell-door {
+  text-decoration: none;
+}
+
+.cell-door:focus-visible {
   outline: none;
 }
 
-/* tags read as a row of badges under the description */
-.cell-preview .pv-info .tags {
-  display: flex;
-  flex: none;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-2);
+.cell-door::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: var(--hair) dashed transparent;
+  pointer-events: none;
+}
+
+.cell-door:focus-visible::after {
+  border-color: var(--ink);
+}
+
+html:not(.js) .cell-door:focus-visible::after,
+html.engine-failed .cell-door:focus-visible::after {
+  border-color: currentColor;
+}
+
+/* the foot of the page: the other ways to find me, in the small mono type
+   of the corners, and how the page is made */
+.page-home [data-cell="contact"] {
+  container-type: inline-size;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+/* switching on as it scrolls in (js/reveal.js): a part waiting below the
+   line is only transparent, so it keeps its place, its tab stop and its
+   words for screen readers. The cover drawn over it is the panel's own
+   paper, cleared square by square. */
+html.js .rv-wait {
+  opacity: 0;
+}
+
+.rv-cover {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.home-colophon {
   margin-top: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--track-wide);
+  line-height: 1.6;
+  text-transform: uppercase;
+  color: var(--gray-3);
 }
 
 /* 6b. shared subpage title row */
@@ -902,36 +1298,6 @@ html.engine-failed .w-row .w-badge {
   color: var(--gray-3);
 }
 
-/* 6c. work cards */
-.card-grid {
-  grid-template-columns: repeat(3, 1fr);
-}
-
-.card .thumb {
-  aspect-ratio: 4 / 3;
-  border-bottom: var(--hair) solid var(--ink);
-  overflow: hidden;
-}
-
-.card-meta {
-  padding: var(--space-3);
-}
-
-.card-meta .idx {
-  font-size: var(--text-xs);
-}
-
-.card-meta h2 {
-  margin-top: var(--space-1);
-  font-size: var(--text-m);
-}
-
-.card-tags {
-  margin-top: var(--space-2);
-  font-family: var(--font-mono);
-  color: var(--gray-3);
-}
-
 /* 6d. art gallery */
 .tag-row {
   display: none; /* filter is a JS feature; shown under html.js below */
@@ -941,8 +1307,8 @@ html.js .tag-row {
   display: flex;
   flex-wrap: wrap;
   gap: var(--hair);
-  background: var(--ink);
-  border: var(--hair) solid var(--ink);
+  background: var(--frame);
+  border: var(--hair) solid var(--frame);
 }
 
 .tag-row button {
@@ -1000,6 +1366,34 @@ html.js body.tiles-ready .grid-cell-overlay.cell-bio.is-covered {
   margin-bottom: var(--space-2);
 }
 
+/* the greeting and the basics (where, remote, languages) share one line, the
+   way a card's kicker does; the basics wrap under on a narrow cell */
+.cell-bio .bio-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.cell-bio .bio-top p {
+  margin: 0;
+}
+
+/* two groups (where, languages) that stay whole: when the line is too short
+   it breaks between them, never inside one */
+.cell-bio .bio-basics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  color: var(--gray-3);
+}
+
+.cell-bio .bio-basics span {
+  white-space: nowrap;
+}
+
 .cell-bio .bio-line .idx {
   display: inline-block;
   min-width: 5.5rem;
@@ -1022,23 +1416,26 @@ html.js body.tiles-ready .grid-cell-overlay.cell-bio.is-covered {
    Without JS the tile is a plain bordered block with every fact visible. */
 .fun-deck {
   margin-block: var(--space-5) var(--space-4);
-  border: var(--hair) solid var(--ink);
+  border: var(--hair) solid var(--frame);
 }
 
-/* engine-placed cell: the canvas paints the ink fill, so the overlay is
+/* engine-placed cell: the canvas paints the panel grey, so the overlay is
    transparent and only carries text - like the other tiles */
 html.js .cell-funfact {
   margin: 0;
   border: 0;
   padding: 0;
   pointer-events: auto;
-  color: var(--paper);
+  color: var(--ink);
   overflow: hidden;
 }
 
+/* without the engine the header is a plain panel row, like every cell
+   with words, never a black band */
 .ff-head {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--panel);
+  color: var(--ink);
+  border-bottom: var(--hair) solid var(--frame);
 }
 
 /* closed: the button is the whole cell (canvas draws the label) */
@@ -1064,7 +1461,7 @@ html.js .cell-funfact .ff-toggle {
   cursor: pointer;
 }
 
-/* dashed paper focus ring, as on the nav tiles (ink on ink is nothing) */
+/* dashed ink focus ring, as on the nav tiles: the tile stays light grey */
 html.js .cell-funfact .ff-toggle::after {
   content: "";
   position: absolute;
@@ -1077,7 +1474,7 @@ html.js .cell-funfact .ff-toggle:focus-visible {
 }
 
 html.js .cell-funfact .ff-toggle:focus-visible::after {
-  border-color: var(--paper);
+  border-color: var(--ink);
 }
 
 /* open: the title button steps aside for the drawer */
@@ -1112,7 +1509,7 @@ html.js .cell-funfact .ff-body[hidden] {
 .ff-cue {
   display: none; /* REVEAL / the counter only mean something under JS */
   font-family: var(--font-mono);
-  color: var(--gray-2);
+  color: var(--gray-3);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -1196,7 +1593,8 @@ html.js .ff-window {
   cursor: pointer; /* the whole card steps forward */
 }
 
-/* inside the ink drawer everything inverts: paper text, paper rules */
+/* the drawer sits on the panel grey like every cell with words: ink text,
+   frame rules, white buttons that ink in under the pointer */
 html.js .cell-funfact .ff-window {
   flex: 1;
   min-height: 0;
@@ -1216,7 +1614,7 @@ html.js .cell-funfact .ff-fact {
 }
 
 html.js .cell-funfact .ff-fact h3 {
-  color: var(--gray-2);
+  color: var(--gray-3);
 }
 
 /* the band is one row tall, so the longest fact has to earn its lines - and
@@ -1224,11 +1622,6 @@ html.js .cell-funfact .ff-fact h3 {
 html.js .cell-funfact .ff-fact p {
   max-width: 74ch;
   line-height: 1.6;
-}
-
-html.js .cell-funfact .ff-fact a:hover {
-  background: var(--paper);
-  color: var(--ink);
 }
 
 /* One row tall and square, sized by the band rather than by the picture. The
@@ -1241,15 +1634,6 @@ html.js .cell-funfact .ff-shot {
   height: 100%;
   aspect-ratio: 1;
   overflow: hidden;
-  border-color: var(--paper);
-  background:
-    repeating-conic-gradient(var(--gray-3) 0% 25%, var(--ink) 0% 50%) 0 0 / 14px 14px;
-}
-
-html.js .cell-funfact .ff-shot-label {
-  background: var(--ink);
-  border-color: var(--paper);
-  color: var(--gray-2);
 }
 
 html.js .cell-funfact .ff-bar {
@@ -1259,9 +1643,9 @@ html.js .cell-funfact .ff-bar {
 
 html.js .cell-funfact .ff-step,
 html.js .cell-funfact .ff-close {
-  border: var(--hair) solid var(--paper);
-  color: var(--paper);
-  background: none;
+  border: var(--hair) solid var(--ink);
+  color: var(--ink);
+  background: var(--paper);
   padding: var(--space-1) var(--space-2);
   font-size: var(--text-xs);
   letter-spacing: var(--track-wide);
@@ -1269,20 +1653,12 @@ html.js .cell-funfact .ff-close {
 
 html.js .cell-funfact .ff-step:hover,
 html.js .cell-funfact .ff-close:hover {
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
 }
 
 html.js .cell-funfact .ff-close {
   margin-left: auto;
-}
-
-html.js .cell-funfact .ff-tick::before {
-  border-color: var(--paper);
-}
-
-html.js .cell-funfact .ff-tick[aria-current="true"]::before {
-  background: var(--paper);
 }
 
 .ff-shot {
@@ -1298,7 +1674,7 @@ html.js .ff-shot {
   width: 8.5rem;
   aspect-ratio: 1;
   overflow: hidden;
-  border: var(--hair) solid var(--ink);
+  border: var(--hair) solid var(--frame);
   background:
     repeating-conic-gradient(var(--gray-1) 0% 25%, var(--panel) 0% 50%) 0 0 / 14px 14px;
 }
@@ -1318,7 +1694,7 @@ html.js .ff-shot {
 .ff-shot-label {
   padding: 2px var(--space-1);
   background: var(--panel);
-  border: var(--hair) solid var(--ink);
+  border: var(--hair) solid var(--frame);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   letter-spacing: var(--track-wide);
@@ -1335,25 +1711,33 @@ html.js .ff-bar {
   justify-content: space-between;
   gap: var(--space-2);
   margin-top: var(--space-3);
-  border-top: var(--hair) solid var(--ink);
+  border-top: var(--hair) solid var(--frame);
   padding-top: var(--space-2);
 }
 
-/* the steps are ink blocks, like the landing's tiles */
+/* the steps are buttons like every other on the site: a white box in a
+   hairline frame that inks in under the pointer */
+.ff-step,
+.ff-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+}
+
 .ff-step {
   flex-shrink: 0; /* never let the labels wrap to one letter per line */
   padding: var(--space-2) var(--space-3);
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--paper);
+  border: var(--hair) solid var(--ink);
+  color: var(--ink);
   font-size: var(--text-xs);
   letter-spacing: var(--track-wide);
   white-space: nowrap;
 }
 
 .ff-step:hover {
-  background: var(--paper);
-  color: var(--ink);
-  outline: var(--hair) solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .ff-count {
@@ -1436,8 +1820,8 @@ html.js .ff-bar {
   position: absolute;
   inset: 0;
   visibility: hidden;
-  border: var(--hair) solid var(--ink);
-  background: repeating-conic-gradient(var(--ink) 0% 25%, var(--panel) 0% 50%) 0 0 / 16px 16px;
+  border: var(--hair) solid var(--frame);
+  background: repeating-conic-gradient(var(--gray-1) 0% 25%, var(--panel) 0% 50%) 0 0 / 16px 16px;
 }
 
 .photo-cell:hover .photo-reveal,
@@ -1550,13 +1934,13 @@ body.tiles-ready .case-cell[data-cell="menu"]:not(.is-placed) {
   padding: var(--space-2);
   /* no canvas cell behind an unplaced overlay: it supplies its own paper */
   background: var(--panel);
-  border-bottom: var(--hair) solid var(--ink);
+  border-bottom: var(--hair) solid var(--frame);
 }
 
 body.tiles-ready [data-cell="wordmark"]:not(.is-placed) {
   left: 0;
   right: 50%;
-  border-right: var(--hair) solid var(--ink);
+  border-right: var(--hair) solid var(--frame);
 }
 
 body.tiles-ready [data-cell="menu"]:not(.is-placed) {
@@ -1573,7 +1957,7 @@ body.tiles-ready .case-index:not(.is-placed) {
   width: 100%;
   height: auto;
   background: var(--panel);
-  border-top: var(--hair) solid var(--ink);
+  border-top: var(--hair) solid var(--frame);
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
@@ -1637,7 +2021,7 @@ body.tiles-ready .case-index:not(.is-placed) .ci-list::-webkit-scrollbar {
   padding: 0;
   overflow: hidden;
   background: var(--panel);
-  border: var(--hair) solid var(--ink);
+  border: var(--hair) solid var(--frame);
 }
 
 .ci-list {
@@ -1696,6 +2080,8 @@ body.tiles-ready .case-index:not(.is-placed) .ci-list::-webkit-scrollbar {
   flex-direction: column;
   gap: var(--space-4); /* the artwork shows through between the boxes */
   counter-reset: sec; /* numbers the sections, matching the index cell */
+  container-type: inline-size; /* type inside can size from the column */
+  container-name: case-doc;
 }
 
 /* no channel (phones, small tablets): the document IS the page. Full
@@ -1711,7 +2097,7 @@ body:not(.has-channel) .case-doc {
   /* a length, not a percentage: full-bleed children cancel it exactly */
   --pad-x: clamp(var(--space-4), 2.5vw, var(--space-6));
   background: var(--panel);
-  border: var(--hair) solid var(--ink);
+  border: var(--hair) solid var(--frame);
   padding: var(--space-6) var(--pad-x);
   counter-increment: sec;
 }
@@ -1766,6 +2152,38 @@ body.has-channel .case-index.is-placed {
   color: var(--gray-2);
 }
 
+/* with JS a section title is set in the pixel face, word by word, like the
+   start page's bands (js/interactions.js). One size on every case page: the
+   longest word on any of them (PRACTITIONERS, 80 columns) fits beside the
+   index, and the size is a whole number of px per dot, 4 at most, so the
+   title stays below the page's own. The index sits centred on the first
+   row of dots. */
+.case-h:has(.px-words) {
+  --px-h: 28px;
+  align-items: flex-start;
+}
+
+@supports (height: round(down, 10px, 7px)) {
+  .case-h:has(.px-words) {
+    --px-h: clamp(14px, round(down, calc((100cqi - 2 * var(--pad-x) - 4rem) * 7 / 80), 7px), 28px);
+  }
+}
+
+.case-h:has(.px-words)::before {
+  line-height: var(--px-h);
+}
+
+.case-h .px-words {
+  min-width: 0;
+  line-height: calc(var(--px-h) * 9 / 7);
+  word-spacing: 0.1em;
+}
+
+.case-h .px-word {
+  height: var(--px-h);
+  vertical-align: top;
+}
+
 /* hero */
 .case-hero {
   padding-block: var(--space-6);
@@ -1773,10 +2191,30 @@ body.has-channel .case-index.is-placed {
 
 .case-hero h1 {
   font-size: clamp(2.25rem, 5.5vw, 3.6rem);
+  /* sized from the column, not the window: at 1045-1235px the column is
+     only two lattice columns wide, and the longest word in a title
+     (SETTLEMENTS, 7.3em) has to fit inside the panel's padding */
+  font-size: clamp(2.25rem, 11cqi, 3.6rem);
   font-weight: 900;
   line-height: 1.02;
   letter-spacing: 0.01em;
   margin-top: var(--space-2);
+}
+
+/* with JS the title is set in the pixel face, one picture per word
+   (js/interactions.js), as the start page sets its big words. Every case
+   shares one size: the longest word on any case page (SETTLEMENTS, 65
+   columns of the face) just fits the panel, and the size is a whole number
+   of px per dot (7 rows), so the dots stay crisp */
+.case-hero h1[data-px] {
+  line-height: 1.3;
+  word-spacing: 0.1em;
+}
+
+.case-hero h1 .px-word {
+  height: 35px;
+  height: clamp(21px, round(down, calc((100cqi - 2 * var(--pad-x)) * 7 / 65), 7px), 42px);
+  vertical-align: top;
 }
 
 .case-hero .idx {
@@ -1805,8 +2243,8 @@ body.has-channel .case-index.is-placed {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: var(--hair);
-  background: var(--ink);
-  border: var(--hair) solid var(--ink);
+  background: var(--frame);
+  border: var(--hair) solid var(--frame);
 }
 
 .case-facts > div {
@@ -1827,18 +2265,19 @@ body.has-channel .case-index.is-placed {
   font-weight: 500;
 }
 
-/* metric row */
+/* metric row: the start page's cards say their number the same way, on
+   the panel in ink, the frame's hairlines between them */
 .case-metrics {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: var(--hair);
-  background: var(--ink);
-  border: var(--hair) solid var(--ink);
+  background: var(--frame);
+  border: var(--hair) solid var(--frame);
 }
 
 .case-metrics li {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--panel);
+  color: var(--ink-head);
   padding: var(--space-4) var(--space-3);
 }
 
@@ -1856,11 +2295,82 @@ body.has-channel .case-index.is-placed {
   font-size: var(--text-xs);
   letter-spacing: var(--track-wide);
   text-transform: uppercase;
-  color: var(--gray-2);
+  color: var(--gray-3);
+}
+
+/* the results strip under a case study's title: the outcome comes before
+   the story, so a visitor who reads nothing else still leaves with it. The
+   facts sit flush under it, one block: what came of it, then who and when.
+   The number is sized from the strip itself (cqw), because the strip's width
+   follows the lattice and not the window, and "8 months" has to stay on one
+   line in a third of it. */
+.case-metrics--top {
+  container-type: inline-size;
+  margin-top: var(--space-5);
+}
+
+.case-metrics--top li {
+  padding: var(--space-3);
+}
+
+.case-metrics--top strong {
+  font-size: clamp(1.5rem, 2.6vw, 2.2rem);
+  font-size: clamp(1.5rem, 5.6cqw, 2.6rem);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+/* with JS the result is set in the pixel face, as the start page's cards
+   show theirs. The three in a strip share one size, the size the longest
+   result on any case page (8 MONTHS, 45 columns) needs to fit a third of
+   the strip: whole px per dot, 4 at most */
+.case-metrics--top strong .px-word {
+  display: block;
+  height: 28px;
+}
+
+@supports (height: round(down, 10px, 7px)) {
+  .case-metrics--top strong .px-word {
+    height: clamp(14px, round(down, calc((100cqw / 3 - 2rem - 2px) * 7 / 45), 7px), 28px);
+  }
+}
+
+.case-metrics--top + .case-facts {
+  margin-top: 0;
+  border-top: 0;
+}
+
+/* a narrow column (a phone, or a laptop where the column is only two
+   lattice columns wide, around 1100px) cannot give each number a third:
+   the results stack, one per line, the number and then what it counts */
+@container case-doc (max-width: 440px) {
+  .case-metrics--top {
+    grid-template-columns: 1fr;
+  }
+
+  .case-metrics--top li {
+    display: grid;
+    grid-template-columns: 8.75rem 1fr;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .case-metrics--top strong {
+    font-size: 1.75rem;
+  }
+
+  .case-metrics--top strong .px-word {
+    height: 21px;
+  }
+
+  .case-metrics--top span {
+    margin-top: 0;
+  }
 }
 
 .case-quote {
-  border-left: var(--hair) solid var(--ink);
+  border-left: var(--hair) solid var(--frame);
   padding: var(--space-3) 0 var(--space-3) var(--space-4);
   font-size: clamp(1.15rem, 2.2vw, 1.5rem);
   font-weight: 700;
@@ -1944,7 +2454,7 @@ body.has-channel .case-index.is-placed {
   aspect-ratio: var(--slot-ratio, 16 / 9);
   display: grid;
   place-items: center;
-  border: var(--hair) solid var(--ink);
+  border: var(--hair) solid var(--frame);
   background:
     repeating-conic-gradient(var(--gray-1) 0% 25%, var(--panel) 0% 50%) 0 0 / 16px 16px;
 }
@@ -2032,7 +2542,7 @@ body.has-channel .case-index.is-placed {
   aspect-ratio: var(--band-ratio, 16 / 9);
   overflow: hidden;
   background: var(--panel);
-  border-block: var(--hair) solid var(--ink);
+  border-block: var(--hair) solid var(--frame);
 }
 
 html:not(.js) .case-shot .shot {
@@ -2080,7 +2590,7 @@ html.js .shot.is-phone {
 .shot-frame--phone img {
   width: auto;
   height: 100%;
-  border: var(--hair) solid var(--ink);
+  border: var(--hair) solid var(--frame);
 }
 
 /* the marks leave no trace on the shot: they are just the areas that have
@@ -2146,8 +2656,8 @@ html.js .shot-switch {
   width: max-content;
   margin-left: var(--pad-x);
   gap: var(--hair);
-  background: var(--ink);
-  border: var(--hair) solid var(--ink);
+  background: var(--frame);
+  border: var(--hair) solid var(--frame);
   border-bottom-width: 0;
 }
 
@@ -2171,8 +2681,8 @@ html.js .shot-switch {
   grid-template-columns: repeat(2, 1fr);
   align-items: start;
   gap: var(--hair);
-  background: var(--ink);
-  border-block: var(--hair) solid var(--ink);
+  background: var(--frame);
+  border-block: var(--hair) solid var(--frame);
 }
 
 .case-figure--pair:has(.img-slot--phone) {
@@ -2185,6 +2695,9 @@ html.js .shot-switch {
 
 .case-figure--pair figcaption {
   grid-column: 1 / -1;
+  /* flush under the pictures: a gap here would show the frame colour as a
+     band, so the grid's own hairline is the only line between them */
+  margin-top: 0;
   background: var(--panel);
   padding-block: var(--space-2);
 }
@@ -2205,7 +2718,7 @@ html.js .shot-switch {
   gap: var(--space-4);
   padding: var(--space-4) var(--pad-x);
   background: var(--panel);
-  border-block: var(--hair) solid var(--ink);
+  border-block: var(--hair) solid var(--frame);
 }
 
 /* --phone-w is the hand size: a band of two takes the default, a band of
@@ -2214,7 +2727,7 @@ html.js .shot-switch {
 .case-figure--phones .img-slot {
   flex: 0 1 var(--phone-w, 300px);
   margin-inline: 0; /* undo the band bleed .case-step slots inherit */
-  border: var(--hair) solid var(--ink);
+  border: var(--hair) solid var(--frame);
 }
 
 .case-figure--phones figcaption {
@@ -2239,7 +2752,7 @@ html.js .shot-switch {
 
 .case-aside .img-slot {
   margin-inline: 0;
-  border: var(--hair) solid var(--ink);
+  border: var(--hair) solid var(--frame);
 }
 
 .case-aside figcaption {
@@ -2267,7 +2780,7 @@ html.js .shot-switch {
 .slot-label {
   padding: var(--space-1) var(--space-2);
   background: var(--panel);
-  border: var(--hair) solid var(--ink);
+  border: var(--hair) solid var(--frame);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   letter-spacing: var(--track-wide);
@@ -2319,6 +2832,9 @@ html.js .shot-switch {
 }
 
 .case-next a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
   font-family: var(--font-mono);
   font-size: var(--text-s);
   letter-spacing: var(--track-wide);
@@ -2330,6 +2846,85 @@ html.js .shot-switch {
 .case-next a:hover {
   background: var(--ink);
   color: var(--paper);
+}
+
+/* the last thing on a case page is the next project, built like a card on
+   the start page: the panel grey in its frame, and under the pointer the
+   panel stays and the frame lights red (two hairlines, as the canvas draws
+   a card's). A page that ends on a way forward gets read on; one that ends
+   on "all projects" gets closed. */
+.case-nextup {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5) clamp(var(--space-4), 2.5vw, var(--space-6));
+  background: var(--panel);
+  border: var(--hair) solid var(--frame);
+  color: var(--ink-head);
+  text-decoration: none;
+}
+
+.case-nextup .label {
+  color: var(--gray-3);
+}
+
+.case-nextup strong {
+  font-size: clamp(1.55rem, 3.4vw, 2.4rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: 0.005em;
+}
+
+/* with JS the title is set in the pixel face, like the case page's own
+   title it leads to. The longest word (SETTLEMENTS, 65 columns) fits the
+   card's width, a whole number of px per dot so the dots stay crisp */
+.case-nextup strong[data-px] {
+  line-height: 1.3;
+  word-spacing: 0.1em;
+}
+
+.case-nextup strong .px-word {
+  height: 28px;
+  height: clamp(14px, round(down, calc((100cqi - 7rem) * 7 / 65), 7px), 28px);
+  vertical-align: top;
+}
+
+.case-nextup .nextup-sub {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--ink-body);
+}
+
+/* the way on steps forward under the pointer, as a card's arrow does */
+.nextup-go {
+  margin-left: 0.5em;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.case-nextup:hover .nextup-go,
+.case-nextup:focus-visible .nextup-go {
+  transform: translateX(0.5em);
+}
+
+.case-nextup:hover,
+.case-nextup:focus-visible {
+  border-color: var(--accent);
+  outline: var(--hair) solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* keyboard focus adds the cards' dashed ink ring inside the frame */
+.case-nextup::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: var(--hair) dashed transparent;
+  pointer-events: none;
+}
+
+.case-nextup:focus-visible::after {
+  border-color: var(--ink);
 }
 
 /* 6f. page-enter: a mechanical dither-in, not a fade. Hidden state lives
@@ -2413,6 +3008,11 @@ html.has-dot canvas {
   border: 0;
 }
 
+.cursor-label .ico {
+  margin-left: 0.5em;
+  vertical-align: -1px;
+}
+
 .cursor-label {
   padding: var(--space-1) var(--space-2);
   color: #fff;
@@ -2457,7 +3057,9 @@ html.has-dot canvas {
   flex: none; /* the box is the hit area: it never shrinks to fit */
   align-items: center;
   padding: var(--space-2);
-  background: var(--panel);
+  /* white, like the corner they sit in: a control is a hairline box on the
+     paper, never a grey block */
+  background: var(--paper);
   border: var(--hair) solid var(--gray-2);
   pointer-events: auto;
 }
@@ -2531,7 +3133,7 @@ html.has-dot canvas {
   align-items: center;
   flex: none;
   padding: var(--space-1) var(--space-2);
-  background: var(--panel);
+  background: var(--paper);
   border: var(--hair) solid var(--accent);
   color: var(--ink);
   font-family: var(--font-mono);
@@ -2595,8 +3197,14 @@ html.has-dot canvas {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--hair);
-  background: var(--ink);
-  border: var(--hair) solid var(--ink);
+  background: var(--frame);
+  border: var(--hair) solid var(--frame);
+}
+
+/* the panel's stacking margin is for a column of blocks: inside the grid
+   it would open a band of the frame colour above the second cell */
+.case-panel .shift p {
+  margin: 0;
 }
 
 .shift p {
@@ -2623,13 +3231,11 @@ html.has-dot canvas {
   text-decoration: none;
 }
 
+/* the new definition is set, not shouted: ink and a step heavier on the
+   same panel, beside the old one struck out in grey */
 .shift p.shift-to {
-  background: var(--ink) !important;
-  color: var(--paper);
-}
-
-.shift-to .label {
-  color: var(--gray-2);
+  color: var(--ink-head);
+  font-weight: 600;
 }
 
 /* the two week rhythm: a lattice of days, filled where the work happens */
@@ -2637,8 +3243,8 @@ html.has-dot canvas {
   display: grid;
   grid-template-columns: 5.5rem repeat(5, 1fr);
   gap: var(--hair);
-  background: var(--ink);
-  border: var(--hair) solid var(--ink);
+  background: var(--frame);
+  border: var(--hair) solid var(--frame);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   letter-spacing: var(--track);
@@ -2682,11 +3288,21 @@ html.has-dot canvas {
   font-style: normal;
 }
 
-/* sessions run: solid ink. Processing: the engine's own hatch, so the two
-   halves of the cycle read as different kinds of work */
+/* sessions run: a solid grey with an ink dot, the start page's lit LED.
+   Processing: the engine's own hatch, so the two halves of the cycle read
+   as different kinds of work without a black block at rest */
 .cadence-cell.is-on {
+  background: var(--rule);
+  color: var(--ink-head);
+  gap: var(--space-2);
+}
+
+.cadence-cell.is-on::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
   background: var(--ink);
-  color: var(--paper);
 }
 
 .cadence-cell.is-soft {
@@ -2699,8 +3315,8 @@ html.has-dot canvas {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: var(--hair);
-  background: var(--ink);
-  border: var(--hair) solid var(--ink);
+  background: var(--frame);
+  border: var(--hair) solid var(--frame);
 }
 
 .loop-step {
@@ -2725,19 +3341,23 @@ html.has-dot canvas {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--panel);
+  color: var(--ink);
   padding: var(--space-2) var(--space-3);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   letter-spacing: var(--track-wide);
 }
 
+/* the cycle starts again: the same reload icon the CADENCE fact wears */
 .loop-return::before {
   content: "";
-  width: 1.5rem;
-  height: 0;
-  border-top: 2px solid var(--paper);
+  flex: none;
+  width: 12px;
+  height: 12px;
+  background-color: var(--gray-2);
+  -webkit-mask: url("../assets/icons/pixelarticons/reload.svg") no-repeat center / 12px 12px;
+  mask: url("../assets/icons/pixelarticons/reload.svg") no-repeat center / 12px 12px;
 }
 
 /* the four standing risks */
@@ -2745,8 +3365,8 @@ html.has-dot canvas {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: var(--hair);
-  background: var(--ink);
-  border: var(--hair) solid var(--ink);
+  background: var(--frame);
+  border: var(--hair) solid var(--frame);
 }
 
 .themes li {
@@ -2765,7 +3385,7 @@ html.has-dot canvas {
 
 /* a worked example, and the one line only Filip can fill */
 .example {
-  border: var(--hair) solid var(--ink);
+  border: var(--hair) solid var(--frame);
   padding: var(--space-4);
 }
 
@@ -2805,7 +3425,10 @@ html.has-dot canvas {
 }
 
 /* 7. media + preferences + fallbacks (keep last) -------------------------- */
-@media (min-width: 901px) {
+/* four across when the column can hold four, not when the window is
+   wide: at 1045-1235px a case study's column is two lattice columns, and
+   four facts in it stacked their words one per line */
+@container (min-width: 620px) {
   .case-facts {
     grid-template-columns: repeat(4, 1fr);
   }
@@ -2852,10 +3475,16 @@ html.has-dot canvas {
   }
 }
 
-@media (max-width: 900px) {
-  .card-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+/* without a channel (phones, small tablets) no artwork sits beside the
+   column, so the chrome row only needs the height of what it holds, not a
+   whole lattice row: the headline makes the first screen, not an empty band */
+body.tiles-ready:not(.has-channel) .case-cell[data-cell="wordmark"]:not(.is-placed),
+body.tiles-ready:not(.has-channel) .case-cell[data-cell="menu"]:not(.is-placed) {
+  height: 8rem;
+}
+
+body.tiles-ready:not(.has-channel) .case-doc {
+  padding-top: calc(8rem - var(--hair));
 }
 
 @media (max-width: 600px) {
@@ -2869,9 +3498,49 @@ html.has-dot canvas {
     gap: var(--space-4);
   }
 
+  /* the pitch fills a phone's width: less frame, more sentence (but more
+     than the other cells' phone padding, or the dots run to its edge) */
+  .page-home .cell-hero {
+    padding: var(--space-4) var(--space-3);
+  }
+
+  /* the cards keep a little of their air on a phone (js/landing.js lines
+     the bands' pixel words up with this padding) */
+  .page-home .cell-case,
+  .page-home .cell-wip,
+  .page-home .cell-job {
+    padding: var(--space-3);
+  }
+
   .case-facts,
   .case-metrics {
     grid-template-columns: 1fr;
+  }
+
+  /* three stacked cells would push the story a whole screen down: on a phone
+     each result is one line, the number and then what it counts */
+  .case-metrics--top li {
+    display: grid;
+    grid-template-columns: 8.75rem 1fr;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .case-metrics--top strong {
+    font-size: 1.75rem;
+  }
+
+  .case-metrics--top strong .px-word {
+    height: 21px;
+  }
+
+  .case-metrics--top span {
+    margin-top: 0;
+  }
+
+  .case-nextup {
+    padding: var(--space-4) var(--space-3);
   }
 
   /* on a phone a fixed band would shrink the phone shot to a stamp: let each
@@ -2896,19 +3565,23 @@ html.has-dot canvas {
     justify-content: flex-start;
   }
 
-  /* a stacked phone is alone on its line, so a band that narrowed its phones
-     to fit three across has nothing left to fit: every band stacks at the
-     same hand size */
+  /* on a phone a pair of screens shares the line. Stacked at hand size each
+     pair took a screen and a half of scrolling, and the Poka case ran to 23
+     screens. Side by side the step reads at a glance; a screen that is alone
+     in its band still gets the full hand size. */
+  .case-figure--phones {
+    column-gap: var(--space-2);
+    padding-inline: var(--space-3);
+  }
+
   .case-figure--phones .img-slot {
-    flex-basis: 300px;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 300px;
   }
 
   .case-sub {
     font-size: var(--text-m);
-  }
-
-  .card-grid {
-    grid-template-columns: 1fr;
   }
 
   .grid-cell-overlay {
@@ -2986,9 +3659,7 @@ html.has-dot canvas {
 
 /* no-JS / engine-failed: static column, fully usable, intentional */
 html:not(.js) .grid-host,
-html.engine-failed .grid-host,
-html:not(.js) .hover-img,
-html.engine-failed .hover-img {
+html.engine-failed .grid-host {
   display: none;
 }
 
@@ -3019,39 +3690,124 @@ html.engine-failed .tile-nav {
   pointer-events: auto;
 }
 
+/* with nothing drawn, a door is a card the way the start page builds them:
+   the panel grey in a frame, ink words */
 html:not(.js) .tile-link,
 html.engine-failed .tile-link {
   position: static;
   visibility: visible;
   width: min(420px, 84vw);
   min-height: 96px;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--panel);
+  border: var(--hair) solid var(--frame);
+  color: var(--ink);
 }
 
+/* the work is still the main way in when nothing is drawn */
+html:not(.js) .tile-link[data-tile="work"],
+html.engine-failed .tile-link[data-tile="work"] {
+  min-height: 168px;
+}
+
+/* under the pointer its frame runs red, like a card's; focus keeps the
+   dashed ink ring drawn inside it */
 html:not(.js) .tile-link:hover,
-html.engine-failed .tile-link:hover,
-html:not(.js) .tile-link:focus-visible,
-html.engine-failed .tile-link:focus-visible {
-  outline: var(--hair) solid var(--ink);
-  outline-offset: 2px;
+html.engine-failed .tile-link:hover {
+  border-color: var(--accent);
+  outline: var(--hair) solid var(--accent);
+  outline-offset: -2px;
 }
 
-html:not(.js) .thumb,
-html.engine-failed .thumb {
-  background: var(--paper);
+/* the start page without JS or without the engine: its cells become a plain
+   readable column, each one framed the way the canvas would have framed it.
+   They stay anchored, so a focused card's dashed ring draws round the card
+   and not round the top of the page */
+html.engine-failed .page-home [data-cell]:not(.is-placed) {
+  transform: none;
 }
 
-/* work page without JS: plain readable list, no preview pane */
-html:not(.js) .cell-preview,
-html.engine-failed .cell-preview {
+html:not(.js) .page-home [data-cell],
+html.engine-failed .page-home [data-cell] {
+  position: relative;
+}
+
+html:not(.js) .page-home .stage,
+html.engine-failed .page-home .stage {
+  height: auto !important;
+  max-width: 46rem;
+}
+
+html:not(.js) .page-home .cell-hero,
+html:not(.js) .page-home .cell-case,
+html:not(.js) .page-home .cell-wip,
+html:not(.js) .page-home .cell-job,
+html.engine-failed .page-home .cell-hero,
+html.engine-failed .page-home .cell-case,
+html.engine-failed .page-home .cell-wip,
+html.engine-failed .page-home .cell-job {
+  padding: var(--space-4);
+  border: var(--hair) solid var(--frame);
+  background: var(--panel);
+}
+
+/* the pitch, the headline set as type */
+html:not(.js) .page-home .cell-hero,
+html.engine-failed .page-home .cell-hero {
+  padding-block: var(--space-5);
+}
+
+html.engine-failed .page-home .hero-title {
+  width: auto !important;
+  height: auto !important;
+}
+
+/* the jobs stack like the rest of the column */
+html:not(.js) .page-home .cv-list,
+html.engine-failed .page-home .cv-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* the dot panel is the canvas's to draw: with no canvas, no empty frame */
+html:not(.js) .page-home .hi-led,
+html.engine-failed .page-home .hi-led {
   display: none;
 }
 
-html:not(.js) .cell-list,
-html.engine-failed .cell-list {
-  border: var(--hair) solid var(--ink);
-  width: min(760px, 100%);
+/* the bands, framed on the panel grey like the canvas draws them */
+html:not(.js) .page-home .cell-label,
+html.engine-failed .page-home .cell-label {
+  padding: var(--space-4);
+  border: var(--hair) solid var(--frame);
+  background: var(--panel);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-l);
+  letter-spacing: var(--track-wide);
+}
+
+html:not(.js) .page-home .cell-label .tl-b,
+html.engine-failed .page-home .cell-label .tl-b {
+  display: block;
+  font-size: var(--text-s);
+  color: var(--gray-3);
+}
+
+/* the case shell (case studies and the work page) without JS or without the
+   engine: the chrome is a plain top row instead of two lattice cells, and
+   the document keeps its own readable width */
+html:not(.js) .case-cell[data-cell="wordmark"],
+html:not(.js) .case-cell[data-cell="menu"],
+html.engine-failed .case-cell[data-cell="wordmark"],
+html.engine-failed .case-cell[data-cell="menu"] {
+  position: static;
+  visibility: visible;
+}
+
+html:not(.js) .case-bg,
+html.engine-failed .case-bg {
+  display: none;
 }
 
 /* about page without JS: readable bio, no canvas-dependent photo cells */
@@ -3060,10 +3816,18 @@ html.engine-failed .photo-overlay {
   display: none;
 }
 
+/* with nothing drawn, every cell with words still sits on the panel grey
+   in its frame, as the doors below it do */
 html:not(.js) .cell-bio,
 html.engine-failed .cell-bio {
-  border: var(--hair) solid var(--ink);
+  border: var(--hair) solid var(--frame);
   width: min(760px, 100%);
+  background: var(--panel);
+}
+
+html:not(.js) .fun-deck,
+html.engine-failed .fun-deck {
+  background: var(--panel);
 }
 
 html:not(.js) .cell-bio .bio-body,
@@ -3081,10 +3845,4 @@ html.engine-failed .cell-bio .bio-colophon {
 html:not(.js) .ff-toggle {
   cursor: default;
   pointer-events: none;
-}
-
-html:not(.js) .w-row > *,
-html.engine-failed .w-row > * {
-  mix-blend-mode: normal;
-  color: var(--ink);
 }

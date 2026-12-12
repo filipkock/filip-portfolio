@@ -177,7 +177,11 @@
   // other way round), so the sheet's bottom edge and the deck's top edge are
   // the same line by construction. The floor of 2 keeps the band clear of the
   // wordmark row on short windows, where R - 2 would land on the bio itself.
-  function deckRow(R) { return Math.max(2, R - 2); }
+  // A four-row sheet (a window about 665 to 855px tall) is the exception: one row up from
+  // the foot left the bio a single row, which cut it off after five lines, so
+  // there the deck takes the last row (still level with linkedin, which sits
+  // on that row too) and the bio gets two.
+  function deckRow(R) { return Math.max(2, R === 4 ? R - 1 : R - 2); }
 
   // the deck's two shapes, in lattice cells: a small tile that unrolls
   // sideways along its own band - same row, more columns, so opening it never

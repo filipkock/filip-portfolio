@@ -37,7 +37,7 @@
   </header>
 
   <nav class="case-cell" data-cell="menu" aria-label="Primary">
-    <a href="work.html" aria-current="true">01 WORK</a>
+    <a href="index.html#work" aria-current="true">01 WORK</a>
     <a href="art.html">02 SIDE QUESTS</a>
     <a href="about.html">03 ABOUT</a>
   </nav>
@@ -49,15 +49,22 @@
 
     <!-- HERO -->
     <section class="case-panel case-hero" id="hero" data-nav="INTRO">
-      <h1>POKA REMINDER</h1>
+      <h1 data-px="words">POKA REMINDER</h1>
       <p class="case-sub">Meds are easy to forget. Poka is hard to ignore.</p>
+      <!-- the result comes before the story: the three numbers sit under the
+           title, where a visitor who reads nothing else still sees them -->
+      <ul class="case-metrics case-metrics--top" aria-label="Results">
+        <li><strong data-px>5.0</strong><span>rating on the App Store</span></li>
+        <li><strong data-px>50+</strong><span>downloads since launch</span></li>
+        <li><strong data-px>8 months</strong><span>from first sketch to the App Store, everything solo</span></li>
+      </ul>
       <dl class="case-facts">
-        <div><dt>ROLE</dt><dd>Founder, designer, developer. All of it</dd></div>
-        <div><dt>TEAM</dt><dd>Solo, with my father and a close friend as the users</dd></div>
-        <div><dt>TIMELINE</dt><dd>8 months to launch, 2025</dd></div>
-        <div><dt>PLATFORM</dt><dd>iOS, built cross platform in React Native</dd></div>
+        <div><dt><span class="ico ico-user" aria-hidden="true"></span>ROLE</dt><dd>Founder, designer, developer. All of it</dd></div>
+        <div><dt><span class="ico ico-users" aria-hidden="true"></span>TEAM</dt><dd>Solo, with my father and a close friend as the users</dd></div>
+        <div><dt><span class="ico ico-calendar" aria-hidden="true"></span>TIMELINE</dt><dd>8 months to launch, 2025</dd></div>
+        <div><dt><span class="ico ico-smartphone" aria-hidden="true"></span>PLATFORM</dt><dd>iOS, built in React Native. Live on the App Store, <a class="case-link" href="https://filipkock.github.io/pokareminder.github.io/" target="_blank" rel="noopener">get it via Poka's site</a></dd></div>
       </dl>
-      <p class="case-lede">Poka started with two people who kept missing their medication: my father, whose prescriptions run on odd intervals, and a close friend with ADHD. Both had tried alarms and reminder apps. Every one worked for a week, then became noise. So I built them a reminder with someone at the centre: a small creature that nudges you when it is time, relaxes when you check off a dose, and cheers you on as you unlock a deck of collectible cards. I started a company and did everything myself, research to App Store review, on my first app built end to end.</p>
+      <p class="case-lede">Poka started with two people who kept missing their medication: my father, whose prescriptions run on odd intervals, and a close friend with ADHD. Every reminder app they tried worked for a week, then became noise. So I built one with someone at the centre: a small creature that nudges you when it is time and cheers when you check off a dose. I did all of it myself, research to App Store review. It was my first app built end to end.</p>
 
       <!-- the hero leads with the app as it introduces itself, the same image
            the App Store listing opens on, then hands over to the screen it is
@@ -101,23 +108,23 @@
 
     <!-- THE PROBLEM -->
     <section class="case-panel" id="problem" data-nav="THE PROBLEM">
-      <h2 class="case-h">AN ALARM YOU LEARN TO IGNORE</h2>
-      <p>Taking medication is a repetition problem, and the people who struggle with it most are the ones repetition serves worst. For someone with ADHD, a reminder competes with everything else that is louder than it. For someone on depression medication, the hard part is not knowing what to do, it is finding a reason to do it today. And prescriptions do not run on round numbers: every other day, twice a week, every six weeks, three times a day but only until the box is empty.</p>
-      <p>A phone alarm is designed to be dismissed. Dismissing it is the whole interaction. After a week the swipe is muscle memory, and the medication it stood for never happened. Every tool my two users had tried failed the same way: not loudly, just gradually, until it was ignored like everything else.</p>
-      <p>This was not a market I spotted. It was my father sorting pills into a weekly box he did not trust, and my friend rediscovering a missed dose at midnight. I wanted to build them something that would still be working in month three.</p>
+      <h2 class="case-h" data-px="words">AN ALARM YOU LEARN TO IGNORE</h2>
+      <p>Taking medication is a repetition problem, and the people who struggle with it most are the ones repetition serves worst. With ADHD, a reminder competes with everything that is louder than it. On depression medication, the hard part is finding a reason to do it today. And prescriptions do not run on round numbers: every other day, twice a week, every six weeks.</p>
+      <p>A phone alarm is designed to be dismissed. After a week the swipe is muscle memory, and the medication it stood for never happened.</p>
+      <p>This was not a market I spotted. It was my father sorting pills into a weekly box he did not trust, and my friend finding a missed dose at midnight. I wanted to build them something that would still be working in month three.</p>
     </section>
 
     <!-- THE BET -->
     <section class="case-panel" id="bet" data-nav="THE BET">
-      <h2 class="case-h">MAKE IT SOMEONE, NOT SOMETHING</h2>
-      <p>Reminders do not fail technically. They fire on time, every time. They fail socially: nothing about them makes you feel anything when you ignore them. So the bet was to put a character between the user and the schedule. Poka is a small, soft, slightly anxious creature. It nudges you gently when it is time, relaxes when you check off your dose, and hands you a collectible card when you keep showing up. Ignoring an alarm costs nothing. Ignoring someone who is waiting for you does.</p>
+      <h2 class="case-h" data-px="words">MAKE IT SOMEONE, NOT SOMETHING</h2>
+      <p>Reminders do not fail technically. They fire on time, every time. They fail socially: nothing about them makes you feel anything when you ignore them. So the bet was to put a character between the user and the schedule. Poka is a small, soft, slightly anxious creature. Ignoring an alarm costs nothing. Ignoring someone who is waiting for you does.</p>
 
       <!-- the character sits beside the words about it, small and quiet -->
       <div class="case-aside">
         <div>
           <blockquote class="case-quote">I'll... I'll do my best. I promise.</blockquote>
-          <p>That is Poka, in the app's own voice. The character is shy and tries hard, which flips the usual dynamic: you are not being managed by a productivity tool, you are letting a small penguin down. The stutter is deliberate. Confidence is easy to ignore. Effort is not.</p>
-          <p>There was a second, quieter reason to bet on character. This was my first full app: I had built front ends before, but never a native app with its own backend, accounts, and payments. Building while learning meant the feature set had to stay small. The craft budget went where a solo builder can actually compete, into the mascot, the motion, and the feel.</p>
+          <p>That is Poka, in the app's own voice. Shy, and trying hard, which flips the usual dynamic: you are not being managed by a productivity tool, you are letting a small penguin down. The stutter is deliberate. Confidence is easy to ignore. Effort is not.</p>
+          <p>There was a quieter reason too. It was my first native app, so the feature set had to stay small. The craft budget went where a solo builder can actually compete: the mascot, the motion and the feel.</p>
         </div>
         <figure class="aside-media">
           <div class="img-slot" data-slot="brand" style="--slot-ratio: 948 / 372">
@@ -137,20 +144,20 @@
 
     <!-- RESEARCH -->
     <section class="case-panel" id="research" data-nav="RESEARCH">
-      <h2 class="case-h">TESTED AT KITCHEN TABLE SCALE</h2>
-      <p>The research plan fit the project: interviews, co-building, and testing with the two people it was for. My father supplied the scheduling reality, prescriptions with intervals no preset covers, and a hard requirement that he could see, at any moment, what was set up and when it would fire. My friend supplied the motivation reality: any app that felt like homework was already deleted. Every build went to their phones first, and every session was a chance to watch a real dose get taken or missed.</p>
+      <h2 class="case-h" data-px="words">TESTED AT KITCHEN TABLE SCALE</h2>
+      <p>The research fit the project: interviews, co-building and testing with the two people it was for. My father supplied the scheduling reality: intervals no preset covers, and a need to see, at any moment, what was set up and when it would fire. My friend supplied the motivation reality: any app that felt like homework was already deleted.</p>
       <blockquote class="case-quote">People ignore alarms. They do not like disappointing someone.</blockquote>
-      <p>The finding that shaped everything was emotional attachment to the mascot. Both users talked about Poka the way you talk about a pet, not a feature. They checked doses off partly so the character would be pleased, and they noticed when it was sad. I had bet on the character; watching two very different users bond with it was the evidence the bet deserved more of the budget, not less.</p>
-      <p>Two users is not a study, and I am not going to pretend it is one. It is depth instead of breadth, the same trade I have defended elsewhere in this portfolio, and for an app built for two named people it was the right one. What it cannot tell you is whether strangers will pay for it. That bill arrives later in this story.</p>
+      <p>Both talked about Poka the way you talk about a pet, not a feature. They checked doses off partly so the character would be pleased, and they noticed when it was sad.</p>
+      <p>Two users is not a study, and I am not going to pretend it is one. For an app built for two named people it was the right trade. What it cannot tell you is whether strangers will pay for it. That bill arrives later in this story.</p>
     </section>
 
     <!-- THE FLOW -->
     <section class="case-panel" id="flow" data-nav="THE FLOW">
-      <h2 class="case-h">THE FLOW</h2>
+      <h2 class="case-h" data-px="words">A DAY WITH POKA</h2>
 
       <div class="case-step">
         <h3>POKA SPEAKS FIRST</h3>
-        <p>Onboarding opens with the character, not a form. Poka stutters through a hello, explains why it is here, and only then asks you to sign in with Google or Apple. Even the iOS notification prompt stays in character: Allow Poka to poke you? By the time the first form appears, you already know who is asking.</p>
+        <p>Onboarding opens with the character, not a form. Poka stutters through a hello and only then asks you to sign in. Even the iOS notification prompt stays in character: Allow Poka to poke you?</p>
         <figure class="case-figure case-figure--phones">
           <div class="img-slot" data-slot="step-1a" style="--slot-ratio: 586 / 1198">
             <video src="assets/video/case-poka/clip-onboarding.mp4" poster="assets/img/case-poka/clip-onboarding-poster.jpg" muted loop playsinline preload="none"
@@ -168,7 +175,7 @@
 
       <div class="case-step">
         <h3>A SCHEDULE SHAPED LIKE THE PRESCRIPTION</h3>
-        <p>Creating a medication is a short interview: name, type, interval, times per day, start date, end date or take forever, and the exact reminder times. The interval list is where my father's prescriptions live: every day, every other day, specific weekdays, every X days, every X weeks, every X months. It ends on a summary you can read like a sentence, so what you set is what you trust.</p>
+        <p>Creating a medication is a short interview that ends on a summary you can read like a sentence, so what you set is what you trust. The interval list is where my father's prescriptions live: every other day, specific weekdays, every X days, weeks or months.</p>
         <figure class="case-figure case-figure--phones">
           <div class="img-slot" data-slot="step-2a" style="--slot-ratio: 586 / 1198">
             <video src="assets/video/case-poka/clip-create.mp4" poster="assets/img/case-poka/clip-create-poster.jpg" muted loop playsinline preload="none"
@@ -186,7 +193,7 @@
 
       <div class="case-step">
         <h3>A DAY YOU CAN TRUST</h3>
-        <p>A reminder app earns trust by showing its work. The home screen is the day: each dose under its time, checked or waiting, with the week strip above it for what is coming. The medications tab is the contract: every schedule, spelled out. If a user ever has to wonder whether a reminder is actually set, the app has already failed, so the answer is always one glance away.</p>
+        <p>The home screen is the day: each dose under its time, checked or waiting. The medications tab is the contract: every schedule, spelled out. If you ever have to wonder whether a reminder is actually set, the app has already failed.</p>
         <figure class="case-figure case-figure--phones">
           <div class="img-slot" data-slot="step-3a" style="--slot-ratio: 1170 / 2391">
             <img src="assets/img/case-poka/home-tomorrow.png" loading="lazy" decoding="async"
@@ -198,13 +205,13 @@
                  alt="The medications list: Medication 1, tablet, every day at 22:00.">
             <span class="slot-label">IMAGE · MEDICATIONS</span>
           </div>
-          <figcaption>Past days keep their record, future days show what is coming, and the list states every schedule plainly.</figcaption>
+          <figcaption>Tomorrow's doses, and every schedule spelled out.</figcaption>
         </figure>
       </div>
 
       <div class="case-step">
         <h3>THE PAYOFF</h3>
-        <p>Checking off a dose is the whole game, so that is where the celebration lives. Poka cheers, the streak grows, and on a good day a blob morphs into a new card. The reward loop pays for adherence, never for screen time: there is nothing to earn by just opening the app.</p>
+        <p>Checking off a dose is the whole game, so that is where the celebration lives. Poka cheers, the streak grows, and on a good day a blob morphs into a new card. There is nothing to earn by just opening the app.</p>
         <figure class="case-figure case-figure--phones">
           <div class="img-slot" data-slot="step-4" style="--slot-ratio: 586 / 1198">
             <video src="assets/video/case-poka/clip-take.mp4" poster="assets/img/case-poka/clip-take-poster.jpg" muted loop playsinline preload="none"
@@ -217,7 +224,7 @@
 
       <div class="case-step">
         <h3>A DECK WORTH KEEPING</h3>
-        <p>The cards are Poka's hats, each with a level and a personality of its own. Sad Egg arrives first; Mushroom Mood, Crying Onion, Plant of Patience, and Toast of Triumph wait behind more taken doses. The writing keeps the character's voice, so even the collection nags you kindly.</p>
+        <p>The cards are Poka's hats, each with a level and a personality of its own. Sad Egg arrives first; Mushroom Mood, Crying Onion, Plant of Patience and Toast of Triumph wait behind more taken doses.</p>
         <figure class="case-figure case-figure--phones">
           <div class="img-slot" data-slot="step-5a" style="--slot-ratio: 586 / 1198">
             <video src="assets/video/case-poka/clip-collection.mp4" poster="assets/img/case-poka/clip-collection-poster.jpg" muted loop playsinline preload="none"
@@ -236,42 +243,32 @@
 
     <!-- DESIGN DECISIONS -->
     <section class="case-panel" id="decisions" data-nav="DECISIONS">
-      <h2 class="case-h">DESIGN DECISIONS</h2>
+      <h2 class="case-h" data-px="words">DESIGN DECISIONS</h2>
       <dl class="case-decisions">
         <div>
           <dt>Schedules bend to prescriptions</dt>
-          <dd>The interval system was designed around the worst real prescription I knew, not the average one. Every day is the easy case; every other day, specific weekdays, and every X days, weeks or months are the cases that make people give up on other apps. If the schedule cannot be entered exactly, the reminder is wrong from day one.</dd>
+          <dd>The interval system was designed around the worst real prescription I knew, not the average one. If the schedule cannot be entered exactly, the reminder is wrong from day one.</dd>
         </div>
         <div>
           <dt>The schedule always shows its work</dt>
-          <dd>Day view, week strip, medication detail: three places where the user can confirm what is set and when it fires. Trust in a reminder app is binary. One dose missed because the app was vague and it gets deleted, so the state of every reminder is always one glance away.</dd>
-        </div>
-        <div>
-          <dt>A character carries the motivation</dt>
-          <dd>Nudges come from someone, not something. Poka is soft, shy, and visibly pleased when you show up, which makes ignoring it feel like letting someone down. That feeling was the retention mechanism the boring alarms lacked.</dd>
+          <dd>Day view, week strip, medication detail: three places to confirm what is set and when it fires. One dose missed because the app was vague, and it gets deleted.</dd>
         </div>
         <div>
           <dt>Rewards pay for adherence, not attention</dt>
-          <dd>Streaks and cards are earned by checking off doses, nothing else. There is no daily login bonus and nothing to farm by opening the app. The engagement loop and the health outcome are the same loop, on purpose.</dd>
+          <dd>Streaks and cards are earned by checking off doses, nothing else. The engagement loop and the health outcome are the same loop, on purpose.</dd>
         </div>
         <div>
           <dt>Premium adds Poka, never removes safety</dt>
-          <dd>The free app keeps a complete reminder loop. Premium adds more medications, more daily doses, more card decks, and Rage Mode for the days gentle does not work. Nobody's adherence is held hostage by a paywall.</dd>
+          <dd>The free app keeps a complete reminder loop. Premium adds more medications, more card decks, and Rage Mode for the days gentle does not work. Nobody's adherence is held hostage by a paywall.</dd>
         </div>
       </dl>
     </section>
 
-    <!-- THE BUILD -->
-    <section class="case-panel" id="build" data-nav="THE BUILD">
-      <h2 class="case-h">FIRST APP, WHOLE STACK</h2>
-      <p>Designing in Figma was the comfortable part. Everything after it was new: React Native with Expo for the app, Firebase for accounts, data, and push notifications, RevenueCat for subscriptions, and the Apple developer pipeline for provisioning, review, and release. Sign in with Google and Apple, consent flows, account deletion: the unglamorous half of an app turned out to be most of the app.</p>
-      <p>Building while learning set the pace and the scope. Every feature was the first time I had built that kind of feature, so each one cost more than it would cost me today. The discipline that saved the project was refusing to widen the feature set: one medication loop done properly, with the saved effort spent on the character and motion that made the app worth keeping. Eight months later it passed App Store review.</p>
-    </section>
-
-    <!-- THE BUSINESS -->
-    <section class="case-panel" id="business" data-nav="THE BUSINESS">
-      <h2 class="case-h">A COMPANY OF ONE</h2>
-      <p>Poka was also my first company: registering it, pricing a subscription, wiring RevenueCat to the paywall, and writing the privacy policy myself. The goal was deliberately modest. First make the app genuinely work for its two users, then market to see if people would pay for more Poka. The paywall reflects that order: it sells the collection and the extras, while the core reminder loop stays free.</p>
+    <!-- BUILD, BUSINESS AND LAUNCH: one section, in the order it happened -->
+    <section class="case-panel" id="build" data-nav="BUILD &amp; LAUNCH">
+      <h2 class="case-h" data-px="words">FIRST APP, FIRST COMPANY, FIRST LAUNCH</h2>
+      <p>Designing in Figma was the comfortable part. Everything after it was new: React Native with Expo, Firebase for accounts, data and push notifications, RevenueCat for subscriptions, and Apple's pipeline for review and release. Sign-in, consent flows, account deletion: the unglamorous half of an app turned out to be most of the app. What saved the project was refusing to widen the feature set.</p>
+      <p>Poka was also my first company: registering it, pricing a subscription, wiring the paywall, and writing the privacy policy myself. The paywall sells the collection and the extras. The core reminder loop stays free.</p>
       <figure class="case-figure case-figure--phones">
         <div class="img-slot" data-slot="paywall" style="--slot-ratio: 586 / 1198">
           <video src="assets/video/case-poka/clip-paywall.mp4" poster="assets/img/case-poka/clip-paywall-poster.jpg" muted loop playsinline preload="none"
@@ -283,14 +280,9 @@
                alt="The settings screen: a subscription card, account with logout and delete account, and sound settings.">
           <span class="slot-label">IMAGE · SETTINGS</span>
         </div>
-        <figcaption>The paywall sells more Poka, not the reminder. Settings stay honest: log out, delete account, done.</figcaption>
+        <figcaption>Settings stay honest: log out, delete account, done.</figcaption>
       </figure>
-    </section>
-
-    <!-- LAUNCH & MARKETING -->
-    <section class="case-panel" id="launch" data-nav="LAUNCH">
-      <h2 class="case-h">LAUNCH, AND THE PART I HAD NEVER DONE</h2>
-      <p>The launch itself went cleanly: listing copy, App Store screenshots, and a preview video where Poka introduces itself in its own nervous voice. The marketing after the launch is where my experience ran out. I made character videos and posted where I could, but I had no channel, no audience, and no plan beyond the product being likeable. Design and code got eight months of craft; distribution got the leftovers, and the download numbers said so.</p>
+      <p>The launch itself went cleanly: listing copy, App Store screenshots, and a preview video where Poka introduces itself in its own nervous voice. The marketing after it is where my experience ran out. I had no channel, no audience, and no plan beyond the product being likeable. Design and code got eight months of craft; distribution got the leftovers, and the download numbers said so.</p>
       <figure class="case-figure case-figure--phones">
         <div class="img-slot" data-slot="promo" style="--slot-ratio: 720 / 1280">
           <video src="assets/video/case-poka/marketing.mp4" poster="assets/img/case-poka/marketing-poster.jpg" controls playsinline preload="none"
@@ -304,64 +296,42 @@
         </div>
         <figcaption>Live on the App Store. The preview video has sound: Poka speaks for itself.</figcaption>
       </figure>
-      <p>The screenshot set had one job: say what the app is before anyone reads a word of the description. Poka introduces itself first, then three claims, one screen each, in the order someone decides in. The schedule proves it fits your prescription, the celebration shows what taking a dose feels like, and the locked cards give a reason to come back tomorrow.</p>
-      <figure class="case-figure case-figure--phones" style="--phone-w: 165px">
-        <div class="img-slot" data-slot="store-meet" style="--slot-ratio: 1242 / 2688">
-          <img src="assets/img/case-poka/store-meet.png" loading="lazy" decoding="async"
-               alt="App Store screenshot, Meet Poka: here to help you remember your medications. Poka in its egg hat beside an angled phone with the day's doses.">
-          <span class="slot-label">STORE · MEET POKA</span>
-        </div>
-        <div class="img-slot" data-slot="store-schedules" style="--slot-ratio: 1242 / 2688">
-          <img src="assets/img/case-poka/store-schedules.png" loading="lazy" decoding="async"
-               alt="App Store screenshot, Custom schedules: reminders that fit your routine, over the time picker set to 08:30 during onboarding.">
-          <span class="slot-label">STORE · SCHEDULES</span>
-        </div>
-        <div class="img-slot" data-slot="store-track" style="--slot-ratio: 1242 / 2688">
-          <img src="assets/img/case-poka/store-track.png" loading="lazy" decoding="async"
-               alt="App Store screenshot, Stay on track: Poka helps you keep your routine, over the celebration screen reading you have taken 1 of 2 today.">
-          <span class="slot-label">STORE · STAY ON TRACK</span>
-        </div>
-        <div class="img-slot" data-slot="store-cards" style="--slot-ratio: 1242 / 2688">
-          <img src="assets/img/case-poka/store-cards.png" loading="lazy" decoding="async"
-               alt="App Store screenshot, Collect cards: earn rewards for staying consistent, over the collection with Sad Egg unlocked and four cards still locked.">
-          <span class="slot-label">STORE · COLLECT CARDS</span>
-        </div>
-        <figcaption>The listing set: introduction, schedule, payoff, collection. The promises the app has to keep.</figcaption>
-      </figure>
-      <p>The store was not the only front door, so Poka got a site of its own: the same character, the same blobs, and the two download buttons above everything else. It is written as Poka's own page rather than a product page, which is why the specs are a stat block (swimming speed, melt resistance, medication memory) instead of a feature list. <a class="case-link" href="https://filipkock.github.io/pokareminder.github.io/" target="_blank" rel="noopener">See the site for yourself</a>.</p>
+      <p>Poka also got a site of its own, written as Poka's page rather than a product page: the specs are a stat block (swimming speed, melt resistance, medication memory), not a feature list. <a class="case-link" href="https://filipkock.github.io/pokareminder.github.io/" target="_blank" rel="noopener">See the site for yourself</a>.</p>
       <figure class="case-figure">
         <div class="img-slot" data-slot="marketing-site" style="--slot-ratio: 2000 / 1142">
           <img src="assets/img/case-poka/marketing-site.jpg" loading="lazy" decoding="async"
                alt="The Poka marketing site: a Meet Poka hero with App Store and Google Play buttons, and cards for who is Poka, stats, a fun fact, and the app itself.">
           <span class="slot-label">IMAGE</span>
         </div>
-        <figcaption>The marketing site: download first, character everywhere else. Poka is 87% water, 13% penguin, 0% okay with you forgetting your meds.</figcaption>
+        <figcaption>Poka is 87% water, 13% penguin, 0% okay with you forgetting your meds.</figcaption>
       </figure>
     </section>
 
     <!-- IMPACT -->
     <section class="case-panel" id="impact" data-nav="IMPACT">
-      <h2 class="case-h">WHAT HAPPENED</h2>
-      <ul class="case-metrics">
-        <li><strong>8</strong><span>months from first sketch to the App Store, everything solo</span></li>
-        <li><strong>6</strong><span>prescription patterns the schedule engine handles</span></li>
-        <li><strong>3</strong><span>card collections designed, each card with its own voice</span></li>
-      </ul>
-      <p>The public numbers are small and I will state them plainly: a few dozen downloads, a handful of active users over the following months, no meaningful revenue. The feedback that did come back kept naming one thing, and it was not the scheduling engine. People mentioned Poka: that they liked it, that it was cute, that they felt something when it cheered. The emotional bet was the part strangers noticed too.</p>
-      <p>Against its original goal, the app delivered. It was built for two people with two very different reasons to miss their meds, and both used it, understood their schedules at a glance, and kept their streaks alive. As a business it did not find its market. As a product it found its two users, which is what it was for.</p>
+      <h2 class="case-h" data-px="words">WHAT HAPPENED</h2>
+      <p>The public numbers are small and I will state them plainly: 50+ downloads, a handful of active users over the following months, no meaningful revenue, and a 5.0 rating that rests on a single review. The feedback that did come back kept naming one thing, and it was not the scheduling engine. People mentioned Poka: that it was cute, that they felt something when it cheered. The emotional bet was the part strangers noticed too.</p>
+      <p>Against its original goal, the app delivered. It was built for two people with two very different reasons to miss their meds, and both used it and kept their streaks alive. As a business it did not find its market. As a product it found its two users, which is what it was for.</p>
     </section>
 
     <!-- REFLECTION -->
     <section class="case-panel" id="reflection" data-nav="REFLECTION">
-      <h2 class="case-h">WHAT I LEARNED</h2>
-      <p>Building a product and building a business are different jobs, and I only did one of them well. Marketing deserved the same research the product got: before spending eight months building, I should have spent a few weeks finding out whether enough strangers wanted this to pay for it. The product side validated everything with two users before writing code. The business side validated nothing and hoped. If I convert a side project into a company again, traction comes first, then the build.</p>
+      <h2 class="case-h" data-px="words">WHAT I LEARNED</h2>
+      <p>Building a product and building a business are different jobs, and I only did one of them well. Marketing deserved the same research the product got: before spending eight months building, I should have spent a few weeks finding out whether enough strangers wanted this to pay for it. The product side validated everything with two users before writing code. The business side validated nothing and hoped. If I turn a side project into a company again, traction comes first, then the build.</p>
       <p>I also learned what a solo bet on craft can and cannot do. Character and motion made people care about a utility app, carried it through App Store review, and earned its only review at five stars. What they could not do is replace distribution. Poka is paused for now, still live, still poking. The lesson is not paused: make people want the thing before you make the thing this good.</p>
     </section>
 
+    <!-- the page ends on the next project, not on a dead end -->
+    <a class="case-nextup" data-cursor="READ THE CASE" href="case-continuous-research.html">
+      <span class="label">NEXT · P-04</span>
+      <strong data-px="words">CONTINUOUS USER RESEARCH</strong>
+      <span class="nextup-sub">Asking the people who know, every two weeks, before we build.<span class="ico ico-arrow-right nextup-go" aria-hidden="true"></span></span>
+    </a>
+
     <nav class="case-panel case-next" aria-label="Case navigation">
-      <a href="work.html">ALL PROJECTS</a>
-      <a href="https://filipkock.github.io/pokareminder.github.io/" target="_blank" rel="noopener">POKA'S SITE</a>
-      <a href="mailto:filip.kockendal@gmail.com">GET IN TOUCH</a>
+      <a href="index.html#work"><span class="ico ico-arrow-left" aria-hidden="true"></span>ALL PROJECTS</a>
+      <a href="https://filipkock.github.io/pokareminder.github.io/" target="_blank" rel="noopener">POKA'S SITE<span class="ico ico-external-link" aria-hidden="true"></span></a>
+      <a href="mailto:filip.kockendal@gmail.com">GET IN TOUCH<span class="ico ico-mail" aria-hidden="true"></span></a>
     </nav>
   </main>
 </body>

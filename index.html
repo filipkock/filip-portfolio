@@ -1,63 +1,268 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="sheet">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>filip kockendal</title>
-  <meta name="description" content="My personal portfolio of product design and some cool things and stuff.">
-  <meta name="theme-color" content="#ecebe7">
+  <title>Filip Kockendal - Product designer</title>
+  <meta name="description" content="Product designer who makes digital products pretty, fun and easy. Case studies, work history and side quests.">
+  <meta property="og:title" content="Filip Kockendal - Product designer">
+  <meta property="og:description" content="I make digital products pretty, fun and easy.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#fafafa">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f%5B%5D=satoshi@400,500,700,900&display=swap">
   <link rel="stylesheet" href="css/style.css">
   <script>
     document.documentElement.className += ' js';
-    // arriving from a mold exit: start black, the engine retreats it.
-    // The timeout is the last-resort un-hide if scripts stall.
-    try {
-      if (sessionStorage.getItem('grid-mold') === '1') {
-        document.documentElement.className += ' arriving';
-        setTimeout(function () { document.documentElement.classList.remove('arriving'); }, 1500);
-      }
-    } catch (e) { /* private mode */ }
+    // every visit opens the way a page change does: the sheet starts black
+    // and the engine retreats the ink, after a mold exit and on a first load
+    // alike. Not when the artwork is still (reduced motion, or the motion
+    // switch off). The timeout is the last-resort un-hide if scripts stall.
+    (function () {
+      var still = false;
+      try { still = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* old browser */ }
+      try { still = still || localStorage.getItem('grid-motion') === 'off'; } catch (e) { /* private mode */ }
+      if (still) return;
+      document.documentElement.className += ' arriving';
+      setTimeout(function () { document.documentElement.classList.remove('arriving'); }, 2400);
+    })();
   </script>
   <script defer src="https://cdn.jsdelivr.net/npm/p5@1.11.3/lib/p5.min.js"></script>
   <script defer src="js/grid-engine.js"></script>
-  <script defer src="js/site.js"></script>
+  <script defer src="js/reveal.js"></script>
   <script defer src="js/landing.js"></script>
+  <script defer src="js/work.js"></script>
   <script defer src="js/interactions.js"></script>
 </head>
-<body class="page-index">
+<body class="page-index page-home">
+  <!-- The start page is one artwork sheet, several screens tall, that
+       scrolls. Everything below is a cell of the lattice: js/landing.js
+       composes the cells in rows (with artwork between them), sizes the
+       sheet to fit, and the engine draws the art around them. Without JS
+       the cells simply stack as a plain page. The sheet is bright with
+       soft greys (the tokens on .page-home in css/style.css, which
+       js/landing.js hands the engine); a theme-dark class on <html> would
+       turn it into the site's negative. -->
   <main class="stage">
     <div id="grid-host" class="grid-host" aria-hidden="true"></div>
 
     <header class="grid-cell-overlay" data-cell="wordmark">
-      <h1 class="wordmark"><a href="index.html" aria-current="page">FILIP KOCKENDAL</a></h1>
-      <p class="tagline label">Product designer and some cool things and stuff</p>
+      <p class="wordmark"><a href="index.html" aria-current="page">FILIP KOCKENDAL</a></p>
+      <p class="tagline label">Product designer</p>
     </header>
 
-    <nav class="tile-nav" aria-label="Primary">
-      <a class="tile-link" href="work.html" data-tile="work" aria-label="Product design">
-        <span class="tl-a" aria-hidden="true">PRODUCT</span>
-        <span class="tl-b" aria-hidden="true">DESIGN</span>
-      </a>
-      <a class="tile-link" href="art.html" data-tile="art" aria-label="Side quests and stuff">
-        <span class="tl-a" aria-hidden="true">SIDE QUESTS</span>
-        <span class="tl-b" aria-hidden="true">&amp; STUFF</span>
-      </a>
-      <a class="tile-link" href="about.html" data-tile="about" aria-label="About me">
-        <span class="tl-a" aria-hidden="true">ABOUT</span>
-        <span class="tl-b" aria-hidden="true">ME</span>
-      </a>
-    </nav>
-
-    <footer class="grid-cell-overlay" data-cell="contact">
-      <nav aria-label="Contact">
-        <a href="mailto:filip.kockendal@gmail.com">EMAIL</a>
-        <a href="https://github.com/filipkock?tab=overview&from=2026-08-01&to=2026-08-07" rel="me">GITHUB</a>
-        <a href="https://www.instagram.com/itsfilee/" rel="me">INSTAGRAM</a>
+    <!-- the menu names this page's own sections. Once its corner has
+         scrolled away it docks to the top of the window and marks the
+         section on screen (js/landing.js) -->
+    <div class="grid-cell-overlay" data-cell="menu">
+      <nav aria-label="Sections">
+        <a href="#work">01 WORK</a>
+        <a href="#cv">02 CV</a>
+        <a href="#more">03 MORE OF ME</a>
+        <a href="#hi">04 SAY HI</a>
       </nav>
-    </footer>
+    </div>
 
-    <div class="hover-img" aria-hidden="true"></div>
+    <!-- HELLO: the one sentence a stranger should leave with, the story the
+         rest of the site tells too (a product designer who makes digital
+         products pretty, fun and easy), and nothing else but the one
+         way on: down to the work. With the engine running, the canvas draws
+         the headline as a dot-matrix display in the pixel face, broken into
+         the lines given here (whichever set gets the bigger dots: the
+         narrow one on a phone); the h1 keeps the words for screen readers. -->
+    <section class="grid-cell-overlay cell-hero" data-cell="hero" aria-labelledby="hero-title">
+      <h1 class="hero-title" id="hero-title"
+          data-lines="I MAKE DIGITAL|PRODUCTS|PRETTY, FUN|AND EASY"
+          data-lines-narrow="I MAKE|DIGITAL|PRODUCTS|PRETTY, FUN|AND EASY">I make digital products pretty, fun and easy</h1>
+      <p class="hero-cta"><a class="home-btn" href="#work">See the work<span class="ico ico-arrow-down" aria-hidden="true"></span></a></p>
+    </section>
+
+    <!-- WORK: a full-width grey band titled in the pixel face, the page's
+         first divider (the canvas draws the words; the spans are its words
+         for screen readers and no-JS), then one cell per case study. A case
+         is one cell: its number, its picture and its words sit in the same
+         frame, and the frame lights red round its edge under the pointer. -->
+    <h2 class="grid-cell-overlay cell-label" data-cell="work" id="work">
+      <span class="tl-a">Product design</span>
+      <span class="tl-b">Case studies</span>
+    </h2>
+
+    <!-- The shot: data-embed is a self-contained 538x403 page that
+         js/work.js mounts and scales to the frame; data-video is a muted
+         loop (P-03: the app itself, adding a medication, with no mascot).
+         data-still is the same project standing still: what reduced motion
+         gets, and the noscript image. data-reveal is a short ink clip that
+         plays over the shot once (no card uses one now). --shot-bg is the
+         embed's own ground; --shot-pos picks what survives the 4:3 crop.
+         On this page every shot shows in black and white (the CSS), all but
+         the one part that moves in an embed, named in data-embed-accent
+         (live, status, dot: ACCENT in js/work.js), which keeps its colour. -->
+    <a class="grid-cell-overlay cell-case" data-cursor="READ THE CASE" data-cell="case-1" href="case-ai-journal.html">
+      <p class="case-kicker"><span>P-01 · <span class="ico ico-monitor" aria-hidden="true"></span>Web app</span><span>2025</span></p>
+      <div class="work-shot" style="--shot-bg: #eff0fb"
+           data-embed="assets/video/hero/Nora Live Transcription.html" data-embed-size="538x403" data-embed-accent="live"
+           data-still="assets/img/case-ai/nora-hero.jpg">
+        <noscript><img src="assets/img/case-ai/nora-hero.jpg" alt=""></noscript>
+      </div>
+      <h3 class="case-title">AI journaling assistant</h3>
+      <p class="case-desc">An AI scribe that listens to a session and drafts the clinical note.</p>
+      <p class="case-result"><strong>500+</strong><span>paying subscriptions</span></p>
+      <p class="case-foot"><span>Led design + front-end</span><span class="case-go"><span class="go-label">Read the case</span><span class="go-arrow ico ico-arrow-right" aria-hidden="true"></span></span></p>
+    </a>
+
+    <a class="grid-cell-overlay cell-case" data-cursor="READ THE CASE" data-cell="case-2" href="case-helfo-settlements.html">
+      <p class="case-kicker"><span>P-02 · <span class="ico ico-monitor" aria-hidden="true"></span>Web app</span><span>2024</span></p>
+      <div class="work-shot" style="--shot-bg: #eaeef0"
+           data-embed="assets/video/hero/Helfo hero animation.html" data-embed-size="538x403" data-embed-accent="status"
+           data-still="assets/img/helfo/Create-settlement-queue.png">
+        <noscript><img src="assets/img/helfo/Create-settlement-queue.png" alt=""></noscript>
+      </div>
+      <h3 class="case-title">Helfo settlements</h3>
+      <p class="case-desc">How Norwegian clinics get paid by Helfo, the public body that reimburses treatment.</p>
+      <p class="case-result"><strong>3,055</strong><span>users free to move to the web app</span></p>
+      <p class="case-foot"><span>Sole designer</span><span class="case-go"><span class="go-label">Read the case</span><span class="go-arrow ico ico-arrow-right" aria-hidden="true"></span></span></p>
+    </a>
+
+    <a class="grid-cell-overlay cell-case" data-cursor="READ THE CASE" data-cell="case-3" href="case-poka-reminder.html">
+      <p class="case-kicker"><span>P-03 · <span class="ico ico-smartphone" aria-hidden="true"></span>iOS app</span><span>2025</span></p>
+      <div class="work-shot" style="--shot-bg: #fafafa"
+           data-video="assets/video/case-poka/app-4x3.mp4"
+           data-still="assets/img/case-poka/app-4x3.jpg">
+        <noscript><img src="assets/img/case-poka/app-4x3.jpg" alt=""></noscript>
+      </div>
+      <h3 class="case-title">Poka reminder</h3>
+      <p class="case-desc">A medication reminder with a mascot you do not want to let down.</p>
+      <p class="case-result"><strong>5.0</strong><span>rating on the App Store</span></p>
+      <p class="case-foot"><span>Founder, design + code</span><span class="case-go"><span class="go-label">Read the case</span><span class="go-arrow ico ico-arrow-right" aria-hidden="true"></span></span></p>
+    </a>
+
+    <a class="grid-cell-overlay cell-case" data-cursor="READ THE CASE" data-cell="case-4" href="case-continuous-research.html">
+      <p class="case-kicker"><span>P-04 · <span class="ico ico-users" aria-hidden="true"></span>Research</span><span>2025</span></p>
+      <div class="work-shot" style="--shot-bg: #fafafa"
+           data-embed="assets/video/hero/Continuous Research Hero.html" data-embed-size="538x403" data-embed-accent="dot"
+           data-still="assets/img/case-research/loop.svg">
+        <noscript><img src="assets/img/case-research/loop.svg" alt=""></noscript>
+      </div>
+      <h3 class="case-title">Continuous user research</h3>
+      <p class="case-desc">A research loop with practitioners that answers our questions before we build, not after.</p>
+      <p class="case-result"><strong>2 weeks</strong><span>per cycle, still running</span></p>
+      <p class="case-foot"><span>Designer + session lead</span><span class="case-go"><span class="go-label">Read the case</span><span class="go-arrow ico ico-arrow-right" aria-hidden="true"></span></span></p>
+    </a>
+
+    <!-- P-05 has no case page yet, and says so: a quiet cell with no
+         picture and no number, so the four finished projects stay the work -->
+    <section class="grid-cell-overlay cell-wip" data-cell="wip" aria-label="In progress">
+      <p class="case-kicker"><span>P-05 · <span class="ico ico-grid-2x2-2" aria-hidden="true"></span>Design system</span><span>2024, in progress</span></p>
+      <h3 class="case-title">Nord design system adoption</h3>
+      <p class="case-desc">I help maintain Nordhealth's design system, and I'm doing the main conversion of EasyPractice onto it, in design and in code.</p>
+      <p class="cell-links">
+        <a href="https://nordhealth.design/" target="_blank" rel="noopener">The design system<span class="ico ico-external-link" aria-hidden="true"></span></a>
+        <a href="mailto:filip.kockendal@gmail.com?subject=Nord%20Design%20System%20adoption">Ask me about it<span class="ico ico-mail" aria-hidden="true"></span></a>
+      </p>
+    </section>
+
+    <!-- CV: the second divider, then the short version of the CV as a
+         timeline, newest first. Each job is a cell beside a grey cell on a
+         spine that runs down the timeline (the canvas draws it, with the
+         years from data-year and data-until in the pixel face; on a phone
+         the spine is plain and the years show in the cells). The spine ends
+         in the way to the whole CV. -->
+    <h2 class="grid-cell-overlay cell-label" data-cell="cv" id="cv">
+      <span class="tl-a">Work history</span>
+      <span class="tl-b">Jobs and school, 2020 to now</span>
+    </h2>
+
+    <ol class="cv-list">
+      <li class="grid-cell-overlay cell-job" data-cell="job-1" data-year="2024" data-until="TO NOW">
+        <p class="case-kicker"><span>Nordhealth</span><span class="job-when">2024 to now</span></p>
+        <h3 class="case-title">Product designer</h3>
+        <p class="case-desc">I design the web app clinics in Denmark and Norway use to run their practice. I also shipped our first AI assistant.</p>
+      </li>
+      <li class="grid-cell-overlay cell-job" data-cell="job-2" data-year="2024" data-until="TO 2025">
+        <p class="case-kicker"><span>Poka Reminder · Side project</span><span class="job-when">2024 to 2025</span></p>
+        <h3 class="case-title">Founder, designer and developer</h3>
+        <p class="case-desc">A medication reminder app for iOS. I took it from first sketch to the App Store on my own, next to my day job.</p>
+      </li>
+      <li class="grid-cell-overlay cell-job" data-cell="job-3" data-year="2023" data-until="TO 2024">
+        <p class="case-kicker"><span>EasyPractice</span><span class="job-when">2023 to 2024</span></p>
+        <h3 class="case-title">Product designer and front-end developer</h3>
+        <p class="case-desc">The only designer, doing research, UX, UI and Vue.js. I led the move from the old desktop app, with 2,000 of its 5,000 customers moved over.</p>
+      </li>
+      <li class="grid-cell-overlay cell-job" data-cell="job-4" data-year="2022" data-until="SUMMER">
+        <p class="case-kicker"><span>Volvo Buses</span><span class="job-when">Summer 2022</span></p>
+        <h3 class="case-title">Engineering and product development admin</h3>
+        <p class="case-desc">A summer job where I built two internal tools, one for visualising data and one for the project network.</p>
+      </li>
+      <li class="grid-cell-overlay cell-job" data-cell="job-5" data-year="2020" data-until="TO 2023">
+        <p class="case-kicker"><span>University of Gothenburg</span><span class="job-when">2020 to 2023</span></p>
+        <h3 class="case-title">B.Sc. Applied Information Technology</h3>
+        <p class="case-desc">Cognitive science and human-computer interaction.</p>
+      </li>
+    </ol>
+
+    <a class="grid-cell-overlay cell-label cell-door" data-cell="cv-full" data-cursor="OPEN THE PDF"
+       href="assets/Resume%20Filip%20-%202026.pdf" target="_blank" rel="noopener">
+      <span class="tl-a">View full CV</span>
+      <span class="tl-b">PDF, opens in a new tab</span>
+    </a>
+
+    <!-- MORE OF ME: the last divider, then the three ways into the rest of
+         me, built like the cases: a picture, one line, a number only where
+         it says something, and a frame that lights up. "Say hi" has a dot
+         panel for a picture, drawn by the canvas in the box marked
+         data-led. Every card says each thing once: the kicker, the line,
+         the number and the foot never repeat each other. -->
+    <h2 class="grid-cell-overlay cell-label" data-cell="more" id="more">
+      <span class="tl-a">More of me</span>
+      <span class="tl-b">About, side quests, say hi</span>
+    </h2>
+
+    <a class="grid-cell-overlay cell-case cell-more" data-cursor="MORE ABOUT ME" data-cell="about" href="about.html">
+      <p class="case-kicker"><span>About</span><span><span class="ico ico-map-pin" aria-hidden="true"></span>Gothenburg · Remote</span></p>
+      <div class="work-shot" style="--shot-pos: 50% 32%"
+           data-still="assets/img/me-01.jpg">
+        <noscript><img src="assets/img/me-01.jpg" alt=""></noscript>
+      </div>
+      <h3 class="case-title">About me</h3>
+      <p class="case-desc">From cognitive science to product design. I love following the whole design process, from understanding to building.</p>
+      <p class="case-foot"><span>Fun facts and photos</span><span class="case-go"><span class="go-label">More about me</span><span class="go-arrow ico ico-arrow-right" aria-hidden="true"></span></span></p>
+    </a>
+
+    <a class="grid-cell-overlay cell-case cell-more" data-cursor="GO FIND THEM" data-cell="art" href="art.html">
+      <p class="case-kicker"><span>Side quests</span><span><span class="ico ico-sparkle" aria-hidden="true"></span>Art and code</span></p>
+      <div class="work-shot work-shot--fill" style="--shot-bg: #111111"
+           data-video="assets/video/side-quests/noise-web.mp4"
+           data-still="assets/img/art/noise-poster.jpg">
+        <noscript><img src="assets/img/art/noise-poster.jpg" alt=""></noscript>
+      </div>
+      <h3 class="case-title">Side quests &amp; stuff</h3>
+      <p class="case-desc">Creative coding and design explorations from my side projects.</p>
+      <p class="case-result"><strong>5</strong><span>pieces hiding in the grid</span></p>
+      <p class="case-foot"><span class="case-go"><span class="go-label">Go find them</span><span class="go-arrow ico ico-arrow-right" aria-hidden="true"></span></span></p>
+    </a>
+
+    <a class="grid-cell-overlay cell-case cell-more cell-hi" data-cursor="WRITE TO ME" data-cell="hi" id="hi" href="mailto:filip.kockendal@gmail.com">
+      <p class="case-kicker"><span>Contact</span><span><span class="ico ico-mail" aria-hidden="true"></span>Email</span></p>
+      <div class="hi-led" data-led="HEEY" aria-hidden="true"></div>
+      <h3 class="case-title">Say hi</h3>
+      <p class="case-desc">Hiring, or just want to talk design?</p>
+      <p class="hi-mail">filip.kockendal@gmail.com</p>
+      <p class="case-foot"><span class="case-go"><span class="go-label">Get in touch</span><span class="go-arrow ico ico-arrow-right" aria-hidden="true"></span></span></p>
+    </a>
+
+    <!-- the other ways to find me, and how the page is made: chrome, in the
+         small mono type of the corners -->
+    <footer class="grid-cell-overlay" data-cell="contact">
+      <nav aria-label="Elsewhere">
+        <a href="https://www.linkedin.com/in/filip-lee-k-aa4b15225/" target="_blank" rel="noopener me">LINKEDIN</a>
+        <a href="assets/Resume%20Filip%20-%202026.pdf" target="_blank" rel="noopener">CV</a>
+        <a href="https://github.com/filipkock" target="_blank" rel="noopener me">GITHUB</a>
+        <a href="https://www.instagram.com/itsfilee/" target="_blank" rel="noopener me">INSTAGRAM</a>
+      </nav>
+      <p class="home-colophon">Made by hand and with AI. The grid is drawn live with p5.js, so hover it. You might find something.</p>
+    </footer>
   </main>
 </body>
 </html>

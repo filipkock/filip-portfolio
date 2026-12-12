@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>03 ABOUT · FILIP KOCKENDAL</title>
-  <meta name="description" content="About Filip Kockendal: product designer working in healthcare software, plus guitar, Hamlet, and a lot of chilli bean oil.">
+  <meta name="description" content="About Filip Kockendal: a product designer who makes digital products pretty, fun and easy. Plus guitar, Hamlet, and a lot of chilli bean oil.">
   <meta name="theme-color" content="#fafafa">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://api.fontshare.com">
@@ -38,7 +38,7 @@
 
     <div class="grid-cell-overlay" data-cell="menu">
       <nav aria-label="Primary">
-        <a href="work.html">01 WORK</a>
+        <a href="index.html#work">01 WORK</a>
         <a href="art.html">02 SIDE QUESTS</a>
         <a href="about.html" aria-current="page">03 ABOUT</a>
       </nav>
@@ -46,21 +46,26 @@
 
     <section class="grid-cell-overlay cell-bio" data-cell="bio" aria-label="About Filip Kockendal">
       <div class="bio-body">
-        <p class="bio-hey">Heey!</p>
-        <p>My name is Filip Kockendal, and I'm a product designer currently improving the workflows for practitioners across the Nordics at Nordhealth. I've hopped around a bit across different domains, from finance to clinical to AI initiatives. It's hard to say what I enjoy the most, but it's safe to say that I like trying new things.</p>
-        <p>In my spare time, I enjoy doing a bit of creative coding and exploring ways to make fun interactive art. I also want to get into the intersection between interactive art and sound design more, but still learning.</p>
-        <p>Another hobby I've had for some time is playing guitar. Ooh, and I'd also love to try playing the contrabass, so pls let me know if you have one hehe :-D</p>
-
-
+        <!-- the greeting shares its line with the basics a recruiter looks for
+             (where, remote or not, languages); on a narrow cell the basics
+             wrap under it -->
+        <div class="bio-top">
+          <p class="bio-hey">Heey!</p>
+          <p class="bio-basics label"><span><span class="ico ico-map-pin" aria-hidden="true"></span>Gothenburg · Remote</span> <span><span class="ico ico-message" aria-hidden="true"></span>Swedish, English, Chinese</span></p>
+        </div>
+        <p>I'm Filip, a product designer who makes digital products pretty, fun and easy. At Nordhealth that's the software Nordic clinics run their day on, from finance to clinical to the company's first AI assistant.</p>
+        <p>I also write front-end code, so I can build what I draw, this site included. And I studied cognitive science and human-computer interaction, which is a fancy way of saying I'm curious about why people do what they do.</p>
+        <p>I like trying new things. In my spare time I make interactive art with code and I'm learning to mix in sound design. I'm also working on my first marble sculpture.</p>
+        <p>I play guitar too, and I'd love to try the contrabass, so pls let me know if you have one hehe :-D</p>
       </div>
     </section>
 
-    <!-- fun facts: a black lattice tile like RESUME / LINKEDIN. Clicking it
+    <!-- fun facts: a lattice tile like RESUME / LINKEDIN. Clicking it
          grows the cell open (js/about.js drives the engine's tile animation)
          to reveal the deck. Without JS every fact just stays visible. -->
     <section class="grid-cell-overlay cell-funfact fun-deck" data-cell="funfact" aria-labelledby="ff-title">
           <h2 class="ff-head" id="ff-title">
-            <button type="button" class="ff-toggle" aria-expanded="false" aria-controls="ff-body">
+            <button type="button" class="ff-toggle" aria-expanded="false" aria-controls="ff-body" data-cursor="OPEN THE FACTS">
               <span class="tl-a" aria-hidden="true">FUN FACTS</span>
               <span class="visually-hidden">Some fun facts about me - reveal</span>
             </button>
@@ -73,7 +78,7 @@
               <ol class="ff-list" aria-live="polite">
               <li class="ff-fact" data-img="assets/img/fun-facts/shakespeares.jpeg">
                 <h3 class="label">Hamlet</h3>
-                <p>I know Act 3, Scene 1 by heart. Recently watched the new Hamnet movie and I learn some of the manuscript. "Get thee to a nunnery! Why wouldst thou be a breeder of sinners?". Pls ask me if you want a live performance.</p>
+                <p>I know Act 3, Scene 1 by heart. Recently watched the new Hamnet movie and learned some of the script. "Get thee to a nunnery! Why wouldst thou be a breeder of sinners?". Pls ask me if you want a live performance.</p>
               </li>
               <li class="ff-fact" data-img="assets/img/fun-facts/capybara.jpeg">
                 <h3 class="label">Capybaras</h3>
@@ -107,24 +112,24 @@
             </div>
 
             <div class="ff-bar">
-              <button type="button" class="ff-step" data-step="-1">PREVIOUS</button>
+              <button type="button" class="ff-step" data-step="-1"><span class="ico ico-arrow-left" aria-hidden="true"></span>PREVIOUS</button>
               <div class="ff-ticks" role="group" aria-label="Jump to fact"></div>
-              <button type="button" class="ff-step" data-step="1">NEXT</button>
-              <button type="button" class="ff-close">CLOSE</button>
+              <button type="button" class="ff-step" data-step="1">NEXT<span class="ico ico-arrow-right" aria-hidden="true"></span></button>
+              <button type="button" class="ff-close">CLOSE<span class="ico ico-close" aria-hidden="true"></span></button>
             </div>
           </div>
     </section>
 
 
     <nav class="tile-nav" aria-label="Actions">
-      <a class="tile-link" href="mailto:filip.kockendal@gmail.com" data-tile="contact" aria-label="Contact me by email">
+      <a class="tile-link" href="mailto:filip.kockendal@gmail.com" data-tile="contact" data-cursor="WRITE TO ME" aria-label="Contact me by email">
         <span class="tl-a" aria-hidden="true">CONTACT</span>
         <span class="tl-b" aria-hidden="true">ME</span>
       </a>
-      <a class="tile-link" href="assets/Resume Filip - 2026.pdf" target="_blank" rel="noopener" data-tile="resume" aria-label="Resume, PDF, opens in a new tab">
+      <a class="tile-link" href="assets/Resume Filip - 2026.pdf" target="_blank" rel="noopener" data-tile="resume" data-cursor="OPEN THE PDF" aria-label="Resume, PDF, opens in a new tab">
         <span class="tl-a" aria-hidden="true">RESUME</span>
       </a>
-      <a class="tile-link" href="https://www.linkedin.com/in/filip-lee-k-aa4b15225/" target="_blank" rel="noopener me" data-tile="linkedin" aria-label="LinkedIn profile, opens in a new tab">
+      <a class="tile-link" href="https://www.linkedin.com/in/filip-lee-k-aa4b15225/" target="_blank" rel="noopener me" data-tile="linkedin" data-cursor="OPEN LINKEDIN" aria-label="LinkedIn profile, opens in a new tab">
         <span class="tl-a" aria-hidden="true">LINKEDIN</span>
       </a>
     </nav>
@@ -139,7 +144,7 @@
          enough to sit beside the pointer. -->
     <div class="grid-cell-overlay photo-overlay" data-cell="photo-1">
       <button type="button" class="photo-cell" aria-pressed="false"
-              data-cursor="ME AFTER SEEEING DEKI ALEM LIVE"
+              data-cursor="ME AFTER SEEING DEKI ALEM LIVE"
               aria-label="Photo of Filip Kockendal, 1 of 4">
         <span class="photo-reveal" aria-hidden="true">
           <span class="ph-label">IMG 01</span>
