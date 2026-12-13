@@ -56,9 +56,9 @@
       <!-- the result comes before the story: the three numbers sit under the
            title, where a visitor who reads nothing else still sees them -->
       <ul class="case-metrics case-metrics--top" aria-label="Results">
-        <li><strong data-px>3,055</strong><span>users unblocked for migration off the desktop product</span></li>
-        <li><strong data-px>66%</strong><span>of respondents rated the flows 6 or 7 out of 7</span></li>
-        <li><strong data-px>5.6</strong><span>customer effort score out of 7, across the flows</span></li>
+        <li><strong data-px>1,000</strong><span>clinics use it to get paid by the state</span></li>
+        <li><strong data-px>3M</strong><span>patient visits claimed through it in 2025</span></li>
+        <li><strong data-px>652M NOK</strong><span>paid out to those clinics in 2025</span></li>
       </ul>
       <dl class="case-facts">
         <div><dt><span class="ico ico-user" aria-hidden="true"></span>ROLE</dt><dd>Product designer, sole designer on it</dd></div>
@@ -66,7 +66,7 @@
         <div><dt><span class="ico ico-calendar" aria-hidden="true"></span>TIMELINE</dt><dd>3 weeks design, 5 months build, ongoing</dd></div>
         <div><dt><span class="ico ico-monitor" aria-hidden="true"></span>PLATFORM</dt><dd>Web app</dd></div>
       </dl>
-      <p class="case-lede">A large part of a Norwegian clinic's income comes from Helfo, the public body that reimburses treatment. If the claim is wrong, the money does not come. I designed the whole path a claim travels, from the appointment to the payment. It was also one of the workflows keeping users on an old desktop product, so getting it right is what let them move.</p>
+      <p class="case-lede">A large part of a Norwegian clinic's income comes from Helfo, the public body that reimburses treatment. Clinics claim it in settlements: one batch of patient visits sent to Helfo each period. If the claim is wrong, the money does not come. I designed the whole path a claim travels, from the appointment to the payment. Today about 1,000 clinics count on it to get paid.</p>
       <figure class="case-figure">
         <div class="img-slot" data-slot="hero" style="--slot-ratio: 2914 / 1808">
           <img src="assets/img/helfo/Create-settlement-validations.png" decoding="async"
@@ -80,7 +80,7 @@
     <!-- THE PROBLEM -->
     <section class="case-panel" id="problem" data-nav="THE PROBLEM">
       <h2 class="case-h" data-px="words">THE MONEY IS THE FEATURE</h2>
-      <p>A claim to <a class="case-link" href="https://www.helfo.no/om-helfo/om-helfo/about-helfo" target="_blank" rel="noopener">Helfo</a> carries tariff codes, patient deductibles, eligibility rules, and a set of validation requirements. Any one of them can stop the payment, and the clinic only finds out later, when the settlement comes back rejected or the amount that arrives is not the amount they earned.</p>
+      <p>A claim to <a class="case-link" href="https://www.helfo.no/om-helfo/om-helfo/about-helfo" target="_blank" rel="noopener">Helfo</a> carries the official code and rate for each treatment, the share the patient pays themselves, who is eligible, and a list of checks it has to pass. Any one of them can stop the payment, and the clinic only finds out later, when the settlement comes back rejected or the amount that arrives is not the amount they earned.</p>
       <p>The people doing this work treat patients all day. Claim admin happens in the gaps between appointments and at period end, when everyone is already tired. Nobody wants a claims tool. They want the money to arrive without having to think about it.</p>
       <p>For us, every rejected claim was also a support conversation and a clinic with less reason to trust the product with its income. Here trust is not a soft metric: the money is real and the actions cannot be undone.</p>
     </section>
@@ -88,7 +88,7 @@
     <!-- DISCOVERY & INSIGHT -->
     <section class="case-panel" id="discovery" data-nav="DISCOVERY">
       <h2 class="case-h" data-px="words">NOT A CORRECT CLAIM. MONEY RECEIVED.</h2>
-      <p>Discovery ran three ways at once: interviews with clinics doing settlements today, knowledge interviews with the people inside who already carried the domain (support, finance and developers), and a look at how competing systems handled the same claim.</p>
+      <p>Discovery ran three ways at once: interviews with clinics doing settlements today, knowledge interviews with the people inside who already knew the rules inside out (support, finance and developers), and a look at how competing systems handled the same claim.</p>
       <blockquote class="case-quote">They do not want to understand Helfo. They want to be paid for the work they already did.</blockquote>
       <p>So the goal is not a correct claim. It is money received, with as little disruption to the working day as possible. The whole thing had to read as one clear line: validate, send, confirm it arrived.</p>
       <p>The second finding was about where the effort sits. Claim work spread across a period is invisible. Claim work saved up for period end is a wall. So the daily step had to stay light, and still carry enough that month end was a short job instead of an investigation.</p>
@@ -116,7 +116,7 @@
 
       <div class="case-step">
         <h3>PREPARATION, ALL PERIOD LONG</h3>
-        <p>A claim starts at the appointment. The tariff code, the rates claimed and a note live right next to it, so documenting takes a moment while the patient is still fresh in mind.</p>
+        <p>A claim starts at the appointment. The treatment code, the rates claimed and a note live right next to it, so documenting takes a moment while the patient is still fresh in mind.</p>
         <div class="img-slot" data-slot="step-1" style="--slot-ratio: 2880 / 1800">
           <img src="assets/img/helfo/calendar-prep.png" loading="lazy" decoding="async"
                alt="The calendar with a patient panel open beside it. A past appointment is expanded to show the payer split between other payers, Helfo and the client, then Helfo rates with the code for a child under sixteen, the rates claimed and a note, and below that an error reading no diagnosis added with three issues to show.">
@@ -186,9 +186,15 @@
 
     <!-- IMPACT & RESULTS -->
     <section class="case-panel" id="impact" data-nav="IMPACT">
-      <h2 class="case-h" data-px="words">THREE THOUSAND USERS COULD MOVE</h2>
-      <p>3,055 users unblocked, 66% of respondents rating the flows 6 or 7 out of 7, and an effort score of 5.6 out of 7. No target metric was set for this project, so these are the numbers we measured rather than a bar we agreed to clear. I would rather say that than dress them up.</p>
-      <p>The migration number is the one that mattered to the business. Helfo and claims were among the blockers keeping roughly three thousand users on an old desktop setup, so unblocking them retired Citrix licence cost and moved those clinics onto a modern web product at the same time.</p>
+      <h2 class="case-h" data-px="words">652 MILLION KRONER A YEAR</h2>
+      <p>At launch, 66% of users rated it 6 or 7 out of 7 for ease. It also meant 3,055 users could finally leave our old desktop app for the new web app.</p>
+      <p>This case is that first launch. We've kept improving it since, and it now carries a lot of money. 2020 compared with 2025:</p>
+      <ul class="case-metrics" aria-label="2020 and 2025">
+        <li><strong>+57%</strong><span>more clinics use it: 634 in 2020, about 1,000 now</span></li>
+        <li><strong>2x</strong><span>more patient visits claimed: 1.5M in 2020, 3M in 2025</span></li>
+        <li><strong>2.3x</strong><span>more money paid out: 281M NOK in 2020, 652M NOK in 2025</span></li>
+      </ul>
+      <p>That's the clinics' own income, not ours, which shows how much they rely on it. About 7 in 10 users still find sending a settlement easy. It has slipped since spring though, from 5.9 to about 5.0 out of 7, so making it easy again is the next thing to fix.</p>
     </section>
 
     <!-- REFLECTION -->

@@ -1413,9 +1413,16 @@
       drawMoldNode(p, S, prog, n);
     }
     // reserved tile spans have no quadtree cells: consume them in
-    // lattice-cell chunks so panels get eaten organically too
+    // lattice-cell chunks so panels get eaten organically too. A tile
+    // painted shorter than its span (setTileHeight) still owns the rest of
+    // the span, which nothing else paints: consume the whole span, or that
+    // strip stays paper while everything around it goes black.
     for (i = 0; i < S.tiles.length; i++) {
-      var r = S.tiles[i].rect;
+      var r = S.tiles[i].rect, sp = S.tiles[i].span;
+      if (sp && !S.tiles[i].anim) {
+        var spanH = Math.round(sp.rs * S.latCH);
+        if (spanH > r.h) r = { x: r.x, y: r.y, w: r.w, h: spanH };
+      }
       if (band && (r.y + r.h < band.y0 || r.y > band.y1)) continue;
       for (var gy = r.y; gy < r.y + r.h - 1; gy += S.latCH) {
         for (var gx = r.x; gx < r.x + r.w - 1; gx += S.latCW) {
