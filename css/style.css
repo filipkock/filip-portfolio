@@ -2358,13 +2358,15 @@ body.has-channel .case-index.is-placed {
 
 /* a narrow column (a phone, or a laptop where the column is only two
    lattice columns wide, around 1100px) cannot give each number a third:
-   the results stack, one per line, the number and then what it counts */
+   the results stack, one per line, the number and then what it counts.
+   The same goes for the metric rows inside the sections (impact), whose
+   third cell otherwise pushed out past the panel there. */
 @container case-doc (max-width: 440px) {
-  .case-metrics--top {
+  .case-metrics {
     grid-template-columns: 1fr;
   }
 
-  .case-metrics--top li {
+  .case-metrics li {
     display: grid;
     grid-template-columns: 8.75rem 1fr;
     align-items: center;
@@ -2372,7 +2374,7 @@ body.has-channel .case-index.is-placed {
     padding: var(--space-2) var(--space-3);
   }
 
-  .case-metrics--top strong {
+  .case-metrics strong {
     font-size: 1.75rem;
   }
 
@@ -2380,7 +2382,7 @@ body.has-channel .case-index.is-placed {
     height: 21px;
   }
 
-  .case-metrics--top span {
+  .case-metrics span {
     margin-top: 0;
   }
 }
