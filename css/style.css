@@ -2207,13 +2207,22 @@ body.has-channel .case-index.is-placed {
    columns of the face) just fits the panel, and the size is a whole number
    of px per dot (7 rows), so the dots stay crisp */
 .case-hero h1[data-px] {
-  line-height: 1.3;
+  --title-h: 35px;
+  /* the line is the word plus two rows of dots: a wrapped title keeps its
+     rhythm, and the tagline sits close under the last line, not a whole
+     empty line below it */
+  line-height: calc(var(--title-h) * 9 / 7);
   word-spacing: 0.1em;
 }
 
+@supports (height: round(down, 10px, 7px)) {
+  .case-hero h1[data-px] {
+    --title-h: clamp(21px, round(down, calc((100cqi - 2 * var(--pad-x)) * 7 / 65), 7px), 42px);
+  }
+}
+
 .case-hero h1 .px-word {
-  height: 35px;
-  height: clamp(21px, round(down, calc((100cqi - 2 * var(--pad-x)) * 7 / 65), 7px), 42px);
+  height: var(--title-h, 35px);
   vertical-align: top;
 }
 
@@ -2222,19 +2231,26 @@ body.has-channel .case-index.is-placed {
   letter-spacing: var(--track-wide);
 }
 
-.case-sub {
-  font-size: clamp(1.1rem, 2.2vw, 1.5rem);
+/* the header reads in one order: title, tagline, numbers, then the story.
+   The tagline belongs to the title, so it sits close under it, a step down
+   in size but still headline ink. Two class names, so the reading-copy
+   rule (.case-panel p) does not shrink it to body size. */
+.case-panel .case-sub {
+  font-size: clamp(1.0625rem, 0.9rem + 0.6vw, 1.375rem);
   font-weight: 500;
   line-height: 1.35;
-  margin-top: var(--space-4);
-  color: var(--gray-3);
+  margin-top: var(--space-3);
+  color: var(--ink-head);
 }
 
-/* the lede reads a half size up from body copy, no rule above it */
+/* the lede reads a half size up from body copy, in the body weight, so it
+   opens the story and does not compete with the tagline. It gets the same
+   breathing room above it as the numbers get under the tagline. */
 .case-panel .case-lede {
   font-size: 1.125rem;
   line-height: 1.7;
-  font-weight: 500;
+  font-weight: 400;
+  margin-top: var(--space-5);
 }
 
 /* explicit columns: with auto-fit, an incomplete last row exposes the ink
@@ -3578,10 +3594,6 @@ body.tiles-ready:not(.has-channel) .case-doc {
     flex: 1 1 0;
     min-width: 0;
     max-width: 300px;
-  }
-
-  .case-sub {
-    font-size: var(--text-m);
   }
 
   .grid-cell-overlay {
