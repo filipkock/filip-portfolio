@@ -54,7 +54,7 @@ dev/serve.py                   the no-cache server used by Run, above
 ## Edit
 
 - Content lives directly in the HTML files.
-- The one-line story, "I make digital products pretty, fun and easy",
+- The one-line story, "I make digital products easy, fun and pretty",
   is said on the start page (the pitch's h1 with its `data-lines` and
   `data-lines-narrow`, and the meta and og descriptions) and on the about
   page (the first bio paragraph and the meta description). Change it in all
